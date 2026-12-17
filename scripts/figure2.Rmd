@@ -1,0 +1,883 @@
+---
+title: "Figure 2: Recovery of skin physiology"
+author: "Aarthi Ravikrishnan"
+date: "`r format(Sys.Date(), '%B %d %Y')`"
+output:
+  rmdformats::readthedown
+editor_options:
+  chunk_output_type: console
+---
+
+This document reproduces Figure 2 and the related supplementary panels. For each
+skin parameter (TEWL, hydration, stratum corneum thickness; elasticity, melanin and
+total blood volume in the supplement) the tape-stripped site (TS) is compared with its
+own baseline (T0). Recovery is then tested per group, classified per subject and
+side, and summarised in boxplots, a PCA biplot and Venn diagrams.
+
+NTS = non-tape-stripped site; TS = tape-stripped site; SC = stratum corneum;
+TEWL = transepidermal water loss.
+
+# Setup
+
+```{r setup, include=TRUE, warning=FALSE, eval=TRUE, results='hide'}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  cache = FALSE,
+  collapse = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center"
+)
+
+## General operations
+pacman::p_load(
+  tidyverse, magrittr, reshape2, readxl,
+  skimr, scales, ggpubr, conflicted, janitor, here,
+  directlabels
+)
+
+## Stats and figures
+pacman::p_load(rstatix, ggvenn, cowplot, rvg, officer, rmdformats)
+# 'coin' is needed by rstatix::wilcox_effsize() but must not be attached:
+# attaching it masks rstatix::wilcox_test()
+pacman::p_install(coin, try.load = FALSE)
+# 'vegan' (with 'permute') is used for the PERMANOVA; its functions are called
+# as vegan:: and permute:: so that the packages are not attached
+pacman::p_install(vegan, try.load = FALSE)
+
+## HTML tables
+pacman::p_load(kableExtra, DT)
+
+## Seed
+set.seed(100)
+
+## Folders, input file and helper functions
+figsfoldername <- "figs"
+editablepptfname <- "figppts"
+data_file <- here("data", "skin_stress_physio_data.xlsx") # raw data, not in repo
+
+output_folders <- c(
+  figsfoldername,
+  editablepptfname,
+  file.path("results", "new_recovery_results")
+)
+for (d in output_folders) {
+  dir.create(here(d), recursive = TRUE, showWarnings = FALSE)
+}
+
+source(here("scripts", "fig_theme.R"))
+source(here("scripts", "fig_plot.R"))
+source(here("scripts", "aux_recovery_physio.R"))
+
+## Conflict management (set after all packages and helper scripts are loaded,
+## so that packages attached by the helpers cannot create new conflicts)
+conflicted::conflict_prefer_all("dplyr", quiet = TRUE)
+conflict_prefer("filter", "dplyr")
+conflict_prefer("select", "dplyr")
+conflict_prefer("rename", "dplyr")
+conflict_prefer("count", "dplyr")
+conflict_prefer("extract", "magrittr")
+conflicts_prefer(stats::as.dist)
+conflicts_prefer(dplyr::left_join)
+conflicts_prefer(tidyr::expand)
+conflicts_prefer(dplyr::first)
+conflicts_prefer(rstatix::wilcox_test)
+```
+
+# Load data
+
+```{r load-data}
+physio_data <- read_excel(path = data_file, sheet = "S1-S39 Consolidated") %>%
+  janitor::clean_names()
+
+physio_data <- physio_data %>%
+  dplyr::rename(
+    "NTS-TEWL" = "ns_site_tewl_mean",
+    "TS-TEWL" = "x2x_tewl_site_tewl_mean",
+    "NTS-Hydration" = "ns_site_hydration_mean",
+    "TS-Hydration" = "x2x_tewl_site_hydration_mean",
+    "NTS-Elasticity" = "ns_site_elasticity_mean",
+    "TS-Elasticity" = "x2x_tewl_site_elasticity_mean",
+    "NTS-SC_thickness" = "ns_site_sc_thickness_mean",
+    "TS-SC_thickness" = "x2x_tewl_site_sc_thickness_mean",
+    "NTS-Epidermis_thickness" = "ns_site_epidermis_thickness_mean",
+    "TS-Epidermis_thickness" = "x2x_tewl_site_epidermis_thickness_mean",
+    "NS-Melanin_thickness" = "ns_site_melanin_thickness_mean",
+    "TS-Melanin_thickness" = "x2x_tewl_site_melanin_thickness_mean",
+    "NS-SO2" = "ns_site_so2_percent_mean",
+    "TS-SO2" = "x2x_tewl_site_so2_percent_mean",
+    "NS-TBV" = "ns_site_tbv_mean",
+    "TS-TBV" = "x2x_tewl_site_tbv_mean",
+    "side" = "ven_dor"
+  ) %>%
+  mutate(
+    side = case_when(
+      side == "VEN" ~ "Ventral",
+      TRUE ~ "Dorsal"
+    )
+  ) %>%
+  mutate(
+    time_points_to_plot = case_when(
+      grepl("DY0\\+6", time_point) ~ "T1",
+      grepl("DY0\\b", time_point) ~ "T0",
+      grepl("DY1", time_point) ~ "T2",
+      grepl("DY2", time_point) ~ "T3",
+      grepl("DY3", time_point) ~ "T4",
+      TRUE ~ NA_character_ # no match
+    )
+  )
+```
+
+# TEWL
+
+## Recovery plot
+
+To plot the recovery, we are using the baseline values from T0-Pre.
+
+```{r tewl-recovery-plot}
+tewl_res_baseline <- plot_recovery_box(
+  physio_data,
+  `NTS-TEWL`,
+  `TS-TEWL`,
+  param_name = "TEWL",
+  age_cols = agegcol,
+  band = c(0.9, 1.1),
+  breaknum = 5,
+  comparison_type = "baseline"
+)
+
+tewl_plot <- tewl_res_baseline$plot +
+  scale_y_continuous(breaks = scales::pretty_breaks(n = 4))
+```
+
+```{r tewl-recovery-tables, echo=FALSE}
+tewl_res_baseline$recovery_stats %>%
+  select(side, age_group, time_points_to_plot, n1, n2, statistic, p, p.adj, sig_recovery) %>%
+  kable(
+    caption = "<b>TEWL:</b> recovery statistics by side and age group",
+    digits = 3, # round numeric columns (e.g. p-values) to 3 decimals
+    escape = FALSE # allows the HTML bold in the caption
+  ) %>%
+  kable_styling(
+    bootstrap_options = c("striped", "hover", "condensed"),
+    full_width = FALSE
+  ) %>%
+  collapse_rows(columns = 1:2, valign = "top") # merge repeated values
+
+tewl_res_baseline$age_stats %>%
+  select(side, time_points_to_plot, n1, n2, statistic, p, p.adj, sig_age) %>%
+  kable(
+    caption = "<b>TEWL:</b> age-group comparison by side and time point",
+    digits = 3,
+    escape = FALSE
+  ) %>%
+  kable_styling(
+    bootstrap_options = c("striped", "hover", "condensed"),
+    full_width = FALSE
+  ) %>%
+  collapse_rows(columns = 1:2, valign = "top")
+```
+
+## Individual recovery
+
+```{r tewl-individual-recovery}
+result_tewl <- compute_recovery(
+  data_df = tewl_res_baseline$data,
+  stats_df = tewl_res_baseline$recovery_stats,
+  param = "TEWL",
+  fc_lower = 0.9,
+  fc_upper = 1.1
+)
+
+# Per-timepoint data
+result_tewl$combined_data %>%
+  DT::datatable() %>%
+  DT::formatRound(columns = c("fold_change"), digits = 2)
+
+# Final subject-level output
+result_tewl$subject_summary %>% DT::datatable()
+
+tewl_results_individual <- result_tewl$subject_summary %>%
+  rename(
+    "tewl_recovery_status" = "recovery_status",
+    "tewl_recovery_time" = "recovery_time"
+  )
+```
+
+# Hydration
+
+## Recovery plot
+
+```{r hydration-recovery-plot}
+hydration_res_baseline <- plot_recovery_box(
+  physio_data,
+  `NTS-Hydration`,
+  `TS-Hydration`,
+  param_name = "Hydration",
+  age_cols = agegcol,
+  band = c(0.9, 1.1),
+  breaknum = 5,
+  comparison_type = "baseline"
+)
+
+hyd_rec_plot <- hydration_res_baseline$plot +
+  scale_y_continuous(breaks = scales::breaks_width(width = 0.2))
+```
+
+```{r hydration-recovery-tables, echo=FALSE}
+hydration_res_baseline$recovery_stats %>%
+  select(side, age_group, time_points_to_plot, n1, n2, statistic, p, p.adj, sig_recovery) %>%
+  kable(
+    caption = "<b>Hydration:</b> recovery statistics by side and age group",
+    digits = 3,
+    escape = FALSE
+  ) %>%
+  kable_styling(
+    bootstrap_options = c("striped", "hover", "condensed"),
+    full_width = FALSE
+  ) %>%
+  collapse_rows(columns = 1:2, valign = "top")
+
+hydration_res_baseline$age_stats %>%
+  select(side, time_points_to_plot, n1, n2, statistic, p, p.adj, sig_age) %>%
+  kable(
+    caption = "<b>Hydration:</b> age-group comparison by side and time point",
+    digits = 3,
+    escape = FALSE
+  ) %>%
+  kable_styling(
+    bootstrap_options = c("striped", "hover", "condensed"),
+    full_width = FALSE
+  ) %>%
+  collapse_rows(columns = 1:2, valign = "top")
+```
+
+## Individual recovery
+
+```{r hydration-individual-recovery}
+result_hydration <- compute_recovery(
+  data_df = hydration_res_baseline$data,
+  stats_df = hydration_res_baseline$recovery_stats,
+  param = "Hydration",
+  fc_lower = 0.9,
+  fc_upper = 1.1
+)
+
+# Per-timepoint data
+result_hydration$combined_data %>%
+  DT::datatable() %>%
+  DT::formatRound(columns = c("fold_change"), digits = 2)
+
+# Final subject-level output
+result_hydration$subject_summary %>% DT::datatable()
+
+hydration_results_individual <- result_hydration$subject_summary %>%
+  rename(
+    "hydration_recovery_status" = "recovery_status",
+    "hydration_recovery_time" = "recovery_time"
+  )
+```
+
+# SC
+
+## Recovery plot
+
+```{r sc-recovery-plot}
+sc_res_baseline <- plot_recovery_box(
+  physio_data,
+  `NTS-SC_thickness`,
+  `TS-SC_thickness`,
+  param_name = "SC_thickness",
+  age_cols = agegcol,
+  band = c(0.9, 1.1),
+  breaknum = 5,
+  comparison_type = "baseline"
+)
+
+sc_recplt <- sc_res_baseline$plot +
+  scale_y_continuous(breaks = scales::breaks_width(width = 0.2))
+```
+
+```{r sc-recovery-tables, echo=FALSE}
+sc_res_baseline$recovery_stats %>%
+  select(side, age_group, time_points_to_plot, n1, n2, statistic, p, p.adj, sig_recovery) %>%
+  kable(
+    caption = "<b>SC thickness:</b> recovery statistics by side and age group",
+    digits = 3,
+    escape = FALSE
+  ) %>%
+  kable_styling(
+    bootstrap_options = c("striped", "hover", "condensed"),
+    full_width = FALSE
+  ) %>%
+  collapse_rows(columns = 1:2, valign = "top")
+
+sc_res_baseline$age_stats %>%
+  select(side, time_points_to_plot, n1, n2, statistic, p, p.adj, sig_age) %>%
+  kable(
+    caption = "<b>SC thickness:</b> age-group comparison by side and time point",
+    digits = 3,
+    escape = FALSE
+  ) %>%
+  kable_styling(
+    bootstrap_options = c("striped", "hover", "condensed"),
+    full_width = FALSE
+  ) %>%
+  collapse_rows(columns = 1:2, valign = "top")
+```
+
+## Individual recovery
+
+```{r sc-individual-recovery}
+result_sc <- compute_recovery(
+  data_df = sc_res_baseline$data,
+  stats_df = sc_res_baseline$recovery_stats,
+  param = "SC",
+  fc_lower = 0.9,
+  fc_upper = 1.1
+)
+
+# Per-timepoint data
+result_sc$combined_data %>%
+  DT::datatable() %>%
+  DT::formatRound(columns = c("fold_change"), digits = 2)
+
+# Final subject-level output
+result_sc$subject_summary %>% DT::datatable()
+
+sc_results_individual <- result_sc$subject_summary %>%
+  rename(
+    "sc_recovery_status" = "recovery_status",
+    "sc_recovery_time" = "recovery_time"
+  )
+```
+
+# All recovery
+
+```{r all-recovery}
+all_recovery <- list(
+  tewl_results_individual,
+  hydration_results_individual,
+  sc_results_individual
+) %>%
+  reduce(left_join, by = c("subject_id", "side"))
+
+# Subjects whose first recovered time point is T0 did not respond to the treatment
+all_recovery <- all_recovery %>%
+  mutate(
+    hydration_recovery_status = case_when(
+      hydration_recovery_time == "T0" ~ "Non-responders",
+      TRUE ~ hydration_recovery_status
+    ),
+    sc_recovery_status = case_when(
+      sc_recovery_time == "T0" ~ "Non-responders",
+      TRUE ~ sc_recovery_status
+    ),
+    tewl_recovery_status = case_when(
+      tewl_recovery_time == "T0" ~ "Non-responders",
+      TRUE ~ tewl_recovery_status
+    )
+  )
+
+all_recovery %>% DT::datatable()
+```
+
+# Plot all recovery
+
+```{r plot-all-recovery}
+plot_rec <- cowplot::plot_grid(
+  sc_recplt,
+  hyd_rec_plot,
+  tewl_plot,
+  nrow = 3
+)
+```
+
+# Supplementary recovery images
+
+## Elasticity
+
+```{r supp-elasticity}
+elas_res_baseline <- plot_recovery_box(
+  physio_data,
+  `NTS-Elasticity`,
+  `TS-Elasticity`,
+  param_name = "Elasticity",
+  age_cols = agegcol,
+  band = c(0.9, 1.1),
+  breaknum = 5,
+  comparison_type = "baseline"
+)
+```
+
+## Melanin
+
+```{r supp-melanin}
+melanin_res <- plot_recovery_box(
+  physio_data,
+  `NS-Melanin_thickness`,
+  `TS-Melanin_thickness`,
+  param_name = "Melanin_thickness",
+  age_cols = agegcol,
+  band = c(0.9, 1.1),
+  breaknum = 5,
+  comparison_type = "baseline"
+)
+```
+
+## Total blood volume
+
+```{r supp-tbv}
+tbv_res <- plot_recovery_box(
+  physio_data,
+  `NS-TBV`,
+  `TS-TBV`,
+  param_name = "TBV",
+  age_cols = agegcol,
+  band = c(0.9, 1.1),
+  breaknum = 5,
+  comparison_type = "baseline"
+)
+
+tbv_plot <- tbv_res$plot + coord_cartesian(ylim = c(0, 5))
+```
+
+## All supplementary panels
+
+```{r supp-grid}
+all_grid_recovery_supp <- cowplot::plot_grid(
+  elas_res_baseline$plot,
+  melanin_res$plot,
+  tbv_plot,
+  nrow = 3
+)
+```
+
+# PCA
+
+```{r pca}
+sc_fc <- sc_res_baseline$data %>%
+  select(subject_id, side, time_points_to_plot, "SC" = value)
+tewl_fc <- tewl_res_baseline$data %>%
+  select(subject_id, side, time_points_to_plot, "TEWL" = value)
+hydration_fc <- hydration_res_baseline$data %>%
+  select(subject_id, side, time_points_to_plot, "Hydration" = value)
+elasticity_fc <- elas_res_baseline$data %>%
+  select(subject_id, side, time_points_to_plot, "Elasticity" = value)
+
+all_fc <- list(sc_fc, tewl_fc, hydration_fc, elasticity_fc) %>%
+  reduce(left_join, by = c("subject_id", "side", "time_points_to_plot"))
+
+result <- pca_physio_plot(
+  data_matrix = all_fc %>% select(-c(side, time_points_to_plot, subject_id)),
+  metadata = physio_data,
+  side_col = "side",
+  age_col = "age_group",
+  colman = agegcol
+)
+
+result$plot
+makeedtiableppt(result$plot, 'pca_plot_physio_modfig2_TSnts.pptx', width=7, height = 5)
+```
+# PERMANOVA
+
+Recovery trajectories (the scaled fold changes used in the PCA) are tested
+against age group, side and each subject's baseline values (non-tape-stripped
+site at T0). Marginal tests (`by = "margin"`) adjust each term for all the
+others. Two permutation schemes are used:
+
+* side varies within a subject, so it is tested by permuting within subjects;
+* age group is constant within a subject and the baseline values vary mainly
+  between subjects, so they are tested by permuting whole subjects.
+
+```{r permanova}
+metadata <- physio_data %>%
+  dplyr::select(
+    "NTS-TEWL", "TS-TEWL", "NTS-Hydration", "TS-Hydration",
+    "NTS-Elasticity", "TS-Elasticity", "NTS-SC_thickness", "TS-SC_thickness",
+    "subject_id", "side", "age_group", "time_points_to_plot"
+  ) %>%
+  janitor::clean_names() %>%
+  group_by(subject_id, side, age_group) %>%
+  mutate(
+    baseline_tewl_val      = nts_tewl[time_points_to_plot == "T0"][1],
+    baseline_hydration_val = nts_hydration[time_points_to_plot == "T0"][1],
+    baseline_sc_val        = nts_sc_thickness[time_points_to_plot == "T0"][1],
+    baseline_elas_val      = nts_elasticity[time_points_to_plot == "T0"][1]
+  ) %>%
+  ungroup() %>%
+  mutate(
+    TEWL       = ts_tewl / baseline_tewl_val,
+    Hydration  = ts_hydration / baseline_hydration_val,
+    Elasticity = ts_elasticity / baseline_elas_val,
+    SC         = ts_sc_thickness / baseline_sc_val,
+    samplename = paste0(subject_id, side, time_points_to_plot)
+  ) %>%
+  column_to_rownames("samplename")
+
+# Scaled fold changes; rows are in the same order as metadata
+physio_fc_matrix <- metadata %>%
+  dplyr::select(TEWL, Hydration, Elasticity, SC) %>%
+  scale() %>%
+  as.matrix()
+
+# Side: permutations restricted within subjects
+set.seed(100)
+perm_within <- vegan::adonis2(
+  physio_fc_matrix ~ age_group + side + baseline_tewl_val +
+    baseline_hydration_val + baseline_sc_val + baseline_elas_val,
+  data = metadata, method = "euclidean", by = "margin",
+  permutations = 999, strata = metadata$subject_id
+)
+
+# Age group and baseline values: permutation of whole subjects
+# (every subject must contribute the same number of rows)
+stopifnot(length(unique(table(metadata$subject_id))) == 1)
+age_perm <- permute::how(
+  within = permute::Within(type = "none"),
+  plots  = permute::Plots(strata = metadata$subject_id, type = "free"),
+  nperm  = 999
+)
+set.seed(100)
+perm_between <- vegan::adonis2(
+  physio_fc_matrix ~ age_group + side + baseline_tewl_val +
+    baseline_hydration_val + baseline_sc_val + baseline_elas_val,
+  data = metadata, method = "euclidean", by = "margin",
+  permutations = age_perm
+)
+
+perm_within  # report side
+perm_between # report age group and baseline values
+```
+# Venn diagram of recovery
+
+## Prepare data
+
+A parameter counts as "Yes" (recovered) for "Recovered" and "Non-responders", and
+as "No" for "Partially recovered" and "Non-recovered".
+
+```{r venn-data}
+write.csv(
+  x = all_recovery,
+  here("results", "new_recovery_results", "all_recovery_status.csv")
+)
+
+all_rec_data <- all_recovery %>%
+  mutate(
+    tewl_new_status = case_when(
+      grepl("Non-responders", tewl_recovery_status) ~ "Yes",
+      grepl("Partial", tewl_recovery_status) ~ "No",
+      grepl("Non-recovered", tewl_recovery_status) ~ "No",
+      grepl("Recovered", tewl_recovery_status) ~ "Yes"
+    ),
+    hydration_new_status = case_when(
+      grepl("Non-responders", hydration_recovery_status) ~ "Yes",
+      grepl("Partial", hydration_recovery_status) ~ "No",
+      grepl("Non-recovered", hydration_recovery_status) ~ "No",
+      grepl("Recovered", hydration_recovery_status) ~ "Yes"
+    ),
+    sc_new_status = case_when(
+      grepl("Non-responders", sc_recovery_status) ~ "Yes",
+      grepl("Partial", sc_recovery_status) ~ "No",
+      grepl("Non-recovered", sc_recovery_status) ~ "No",
+      grepl("Recovered", sc_recovery_status) ~ "Yes"
+    )
+  ) %>%
+  left_join(
+    physio_data %>% select(subject_id, side, age_group) %>% unique(),
+    by = c("subject_id", "side")
+  )
+
+write.csv(
+  x = all_rec_data,
+  here("results", "new_recovery_results", "all_rec_data_yes_no.csv")
+)
+```
+
+## Draw Venn
+
+```{r venn-prepare}
+venn_toplot <- all_rec_data %>%
+  select(
+    side, subject_id, age_group,
+    tewl = tewl_new_status,
+    sc = sc_new_status,
+    hydration = hydration_new_status
+  )
+```
+
+### Young dorsal
+
+```{r venn-young-dorsal}
+dors_young <- venn_toplot %>% filter(side == "Dorsal", age_group == "Young")
+
+sets_young <- list(
+  TEWL = dors_young$subject_id[dors_young$tewl == "Yes"],
+  SC = dors_young$subject_id[dors_young$sc == "Yes"],
+  Hydration = dors_young$subject_id[dors_young$hydration %in% c("Yes", "Non-responders")]
+)
+
+vd_young <- ggvenn(
+  sets_young,
+  fill_color = c("skyblue", "pink", "lightgreen"),
+  show_percentage = TRUE
+) +
+  ggtitle("Young Dorsal")
+```
+
+### Old dorsal
+
+```{r venn-old-dorsal}
+dors_old <- venn_toplot %>% filter(side == "Dorsal", age_group == "Old")
+
+sets_oldd <- list(
+  TEWL = dors_old$subject_id[dors_old$tewl == "Yes"],
+  SC = dors_old$subject_id[dors_old$sc == "Yes"],
+  Hydration = dors_old$subject_id[dors_old$hydration %in% c("Yes", "Non-responders")]
+)
+
+dd_old <- ggvenn(
+  sets_oldd,
+  fill_color = c("skyblue", "pink", "lightgreen"),
+  show_percentage = TRUE
+) +
+  ggtitle("Old Dorsal")
+```
+
+### Old ventral
+
+```{r venn-old-ventral}
+vent_old <- venn_toplot %>% filter(side == "Ventral", age_group == "Old")
+
+sets_oldv <- list(
+  TEWL = vent_old$subject_id[vent_old$tewl == "Yes"],
+  SC = vent_old$subject_id[vent_old$sc == "Yes"],
+  Hydration = vent_old$subject_id[vent_old$hydration %in% c("Yes", "Non-responders")]
+)
+
+vd_old <- ggvenn(
+  sets_oldv,
+  fill_color = c("skyblue", "pink", "lightgreen"),
+  show_percentage = TRUE
+) +
+  ggtitle("Old Ventral")
+```
+
+### Young ventral
+
+```{r venn-young-ventral}
+vent_young <- venn_toplot %>% filter(side == "Ventral", age_group == "Young")
+
+sets_youngv <- list(
+  TEWL = vent_young$subject_id[vent_young$tewl == "Yes"],
+  SC = vent_young$subject_id[vent_young$sc == "Yes"],
+  Hydration = vent_young$subject_id[vent_young$hydration %in% c("Yes", "Non-responders")]
+)
+
+vv_young <- ggvenn(
+  sets_youngv,
+  fill_color = c("skyblue", "pink", "lightgreen"),
+  show_percentage = TRUE
+) +
+  ggtitle("Young Ventral")
+```
+
+## Plot all Venn
+
+```{r venn-grid}
+venn_plot <- cowplot::plot_grid(vd_young, vv_young, vd_old, dd_old)
+```
+
+# Site inspection
+
+## Subjects recovered in all three parameters
+
+```{r site-inspection}
+all_param_rec <- venn_toplot %>%
+  filter(tewl == "Yes", sc == "Yes", hydration == "Yes") %>%
+  mutate(all_three_rec = "Y")
+
+combined <- physio_data %>%
+  left_join(
+    all_param_rec %>% select(side, subject_id, all_three_rec),
+    by = c("side", "subject_id")
+  ) %>%
+  filter(time_points_to_plot == "T0") %>%
+  select(
+    baseline_tewl, `NTS-TEWL`, `NTS-SC_thickness`, `NTS-Hydration`,
+    subject_id, side, age_group, all_three_rec
+  ) %>%
+  mutate(all_three_rec = replace_na(all_three_rec, "N")) %>%
+  janitor::clean_names() %>%
+  mutate(all_three_rec = factor(all_three_rec, levels = c("Y", "N")))
+
+sc_supplement_all3 <- ggplot(
+  combined,
+  aes(x = all_three_rec, y = nts_sc_thickness, color = all_three_rec)
+) +
+  stat_summary(
+    fun = median, geom = "crossbar",
+    width = 0.3, color = "black", linewidth = 0.5
+  ) +
+  # Raw points; keep the jitter narrow so they stay clustered
+  geom_jitter(width = 0.1, size = 3, alpha = 0.8) +
+  stat_compare_means(method = "wilcox.test", label.x.npc = "center") +
+  theme_classic() +
+  scale_color_manual(values = c("Y" = "#0072B2", "N" = "#D55E00")) +
+  labs(
+    title = "",
+    x = "Recovery Status",
+    y = "Baseline Stratum corneum Measurement (um)"
+  ) +
+  theme(legend.position = "none")
+
+makeedtiableppt(sc_supplement_all3, "sc_supplement.pptx", width = 4, height = 4)
+
+# Effect sizes: baseline value vs. full recovery status
+effsize_sc <- combined %>% wilcox_effsize(nts_sc_thickness ~ all_three_rec)
+effsize_tewl <- combined %>% wilcox_effsize(baseline_tewl ~ all_three_rec)
+effsize_hydration <- combined %>% wilcox_effsize(nts_hydration ~ all_three_rec)
+
+bind_rows(
+  SC = effsize_sc,
+  TEWL = effsize_tewl,
+  Hydration = effsize_hydration,
+  .id = "parameter"
+) %>%
+  DT::datatable() %>%
+  DT::formatSignif(columns = "effsize", digits = 3)
+```
+
+## Check for effects
+
+```{r baseline-effects}
+# Recovery profile per subject/side, in the order TEWL_SC_Hydration
+ec <- venn_toplot %>%
+  unite(
+    col = "recovery_profile",
+    c(tewl, sc, hydration),
+    sep = "_",
+    remove = FALSE # keep the original columns
+  ) %>%
+  mutate(
+    profile_name = case_when(
+      recovery_profile == "Yes_Yes_Yes" ~ "All 3 Recovered",
+      recovery_profile == "No_Yes_Yes" ~ "SC + Hydration Only",
+      recovery_profile == "No_No_No" ~ "None Recovered",
+      TRUE ~ "Other Partial Recovery" # remaining, rarer combinations
+    )
+  )
+
+baseline_df <- physio_data %>%
+  select(
+    baseline_tewl, `NTS-TEWL`, `NTS-SC_thickness`, `NTS-Hydration`,
+    subject_id, side, age_group, time_points_to_plot
+  ) %>%
+  filter(time_points_to_plot == "T0") %>%
+  left_join(ec, by = c("side", "subject_id", "age_group")) %>%
+  janitor::clean_names()
+
+long_baseline_df <- baseline_df %>%
+  pivot_longer(
+    cols = c(nts_tewl, nts_sc_thickness, nts_hydration),
+    names_to = "baseline_metric",
+    values_to = "measurement_value"
+  )
+
+# Kruskal-Wallis test across recovery profiles
+all_kw_results <- long_baseline_df %>%
+  group_by(baseline_metric) %>%
+  kruskal_test(measurement_value ~ profile_name)
+
+all_kw_results %>%
+  DT::datatable() %>%
+  DT::formatSignif(columns = c("statistic", "p"), digits = 3)
+
+# Dunn's post-hoc test, sorted by metric and p-value
+all_dunn_results <- long_baseline_df %>%
+  group_by(baseline_metric) %>%
+  dunn_test(measurement_value ~ profile_name, p.adjust.method = "bonferroni") %>%
+  arrange(baseline_metric, p.adj)
+
+all_dunn_results %>%
+  DT::datatable() %>%
+  DT::formatSignif(columns = c("statistic", "p", "p.adj"), digits = 3)
+
+# Median and IQR (non-parametric counterpart of mean and SD)
+baseline_summary <- long_baseline_df %>%
+  group_by(baseline_metric, profile_name) %>%
+  summarize(
+    n = n(),
+    median_value = median(measurement_value, na.rm = TRUE),
+    iqr_value = IQR(measurement_value, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  arrange(baseline_metric, median_value)
+
+baseline_summary %>%
+  DT::datatable() %>%
+  DT::formatRound(columns = c("median_value", "iqr_value"), digits = 2)
+
+# Fully recovered vs. not recovered at all
+subset_df <- baseline_df %>%
+  filter(recovery_profile == "Yes_Yes_Yes" | recovery_profile == "No_No_No") %>%
+  mutate(rec_status = ifelse(recovery_profile == "Yes_Yes_Yes", "Y", "N")) %>%
+  mutate(rec_status = factor(rec_status, levels = c("Y", "N")))
+
+sc_supplement <- ggplot(
+  subset_df,
+  aes(x = rec_status, y = nts_sc_thickness, color = rec_status)
+) +
+  stat_summary(
+    fun = median, geom = "crossbar",
+    width = 0.3, color = "black", linewidth = 0.5
+  ) +
+  geom_jitter(width = 0.1, size = 3, alpha = 0.8) +
+  theme_bw() +
+  theme(axis.text = element_text(size = 12)) +
+  scale_color_manual(values = c("Y" = "#0072B2", "N" = "#D55E00")) +
+  labs(
+    title = "",
+    x = "Recovery Status",
+    y = "Baseline SC (um)"
+  ) +
+  theme(legend.position = "none") +
+  scale_y_continuous(breaks = pretty_breaks(n = 5))
+
+makeedtiableppt(sc_supplement, "sc_supplement_recnorec.pptx", width = 3, height = 3)
+```
+
+# Figures
+
+Panels as they appear in the manuscript.
+
+## Figure 2A: Recovery of SC thickness, hydration and TEWL
+
+```{r fig2a, fig.width=8, fig.height=10}
+plot_rec
+```
+
+## Figure 2B: PCA of fold changes
+
+```{r fig2b, fig.width=7, fig.height=5}
+result$plot
+```
+
+## Figure 2C: Recovery overlap (Venn diagrams)
+
+```{r fig2c, fig.width=8, fig.height=8}
+venn_plot
+```
+
+## Supplementary Figure 3: Elasticity, melanin and TBV
+
+```{r supp3, fig.width=8, fig.height=10}
+all_grid_recovery_supp
+```
+
+## Supplementary Figure 4: Baseline SC, fully recovered vs. not recovered
+
+```{r supp4, fig.width=4, fig.height=4}
+sc_supplement
+```
+

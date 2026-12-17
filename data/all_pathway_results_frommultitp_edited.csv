@@ -1,0 +1,624 @@
+,source_df,feature,log_class_val,Class_name,LDA,p_value,ID,Superclass2,timepoint,Clean names
+56,lefse_res_t0_post,Pwy107,3.479468214,Recovered-LS,3.06,0.012562599,ectoine biosynthesis,Amino acid metabolism,T0-Post,Ectoine biosynthesis
+198,lefse_res_t0_pre,Pwy229,3.451572289,Adaptive Stability,3.08,0.016359171,aspartate superpathway,Amino acid metabolism,T0-Pre,Aspartate superpathway
+381,lefse_res_t2,Pwy229,3.402494742,Adaptive Stability,3.06,0.044839386,aspartate superpathway,Amino acid metabolism,T2,Aspartate superpathway
+16,lefse_res_t0_post,Pwy22,4.106550187,High Stability (HS),3.46,0.006150944,L-arginine biosynthesis I (via L-ornithine),Amino acid metabolism,T0-Post,L-arginine biosynthesis I 
+112,lefse_res_t0_pre,Pwy22,4.027499497,High Stability (HS),3.31,0.028635271,L-arginine biosynthesis I (via L-ornithine),Amino acid metabolism,T0-Pre,L-arginine biosynthesis I 
+216,lefse_res_t1,Pwy22,3.981817161,High Stability (HS),3.22,0.016471019,L-arginine biosynthesis I (via L-ornithine),Amino acid metabolism,T1,L-arginine biosynthesis I 
+302,lefse_res_t2,Pwy22,4.135088234,High Stability (HS),3.56,3.62E-05,L-arginine biosynthesis I (via L-ornithine),Amino acid metabolism,T2,L-arginine biosynthesis I 
+407,lefse_res_t3,Pwy22,4.084111714,High Stability (HS),3.47,8.99E-06,L-arginine biosynthesis I (via L-ornithine),Amino acid metabolism,T3,L-arginine biosynthesis I 
+531,lefse_res_t4,Pwy22,4.079790184,High Stability (HS),3.43,3.50E-05,L-arginine biosynthesis I (via L-ornithine),Amino acid metabolism,T4,L-arginine biosynthesis I 
+15,lefse_res_t0_post,Pwy18,4.10753582,High Stability (HS),3.5,0.001905693,L-arginine biosynthesis II (acetyl cycle),Amino acid metabolism,T0-Post,L-arginine biosynthesis II 
+111,lefse_res_t0_pre,Pwy18,4.061577143,High Stability (HS),3.37,0.015979142,L-arginine biosynthesis II (acetyl cycle),Amino acid metabolism,T0-Pre,L-arginine biosynthesis II 
+215,lefse_res_t1,Pwy18,4.023301498,High Stability (HS),3.31,0.001259352,L-arginine biosynthesis II (acetyl cycle),Amino acid metabolism,T1,L-arginine biosynthesis II 
+299,lefse_res_t2,Pwy18,4.17764646,High Stability (HS),3.62,3.28E-05,L-arginine biosynthesis II (acetyl cycle),Amino acid metabolism,T2,L-arginine biosynthesis II 
+403,lefse_res_t3,Pwy18,4.122181991,High Stability (HS),3.52,8.34E-06,L-arginine biosynthesis II (acetyl cycle),Amino acid metabolism,T3,L-arginine biosynthesis II 
+527,lefse_res_t4,Pwy18,4.115093531,High Stability (HS),3.48,6.86E-05,L-arginine biosynthesis II (acetyl cycle),Amino acid metabolism,T4,L-arginine biosynthesis II 
+139,lefse_res_t0_pre,Pwy67,3.658328917,Recovered-LS,3.1,0.032242424,L-arginine biosynthesis III (via N-acetyl-L-citrulline),Amino acid metabolism,T0-Pre,L-arginine biosynthesis III 
+18,lefse_res_t0_post,Pwy24,3.951522188,High Stability (HS),3.29,0.035576228,L-arginine biosynthesis IV (archaebacteria),Amino acid metabolism,T0-Post,L-arginine biosynthesis IV 
+29,lefse_res_t0_post,Pwy38,4.044646065,High Stability (HS),3.55,0.023505512,L-arginine degradation XIII (reductive Stickland reaction),Amino acid metabolism,T0-Post,L-arginine degradation XIII 
+122,lefse_res_t0_pre,Pwy38,4.026299333,High Stability (HS),3.47,0.006170109,L-arginine degradation XIII (reductive Stickland reaction),Amino acid metabolism,T0-Pre,L-arginine degradation XIII 
+225,lefse_res_t1,Pwy38,4.160169463,High Stability (HS),3.63,0.000572416,L-arginine degradation XIII (reductive Stickland reaction),Amino acid metabolism,T1,L-arginine degradation XIII 
+315,lefse_res_t2,Pwy38,4.143968131,High Stability (HS),3.59,0.001417116,L-arginine degradation XIII (reductive Stickland reaction),Amino acid metabolism,T2,L-arginine degradation XIII 
+419,lefse_res_t3,Pwy38,4.07944329,High Stability (HS),3.56,3.07E-05,L-arginine degradation XIII (reductive Stickland reaction),Amino acid metabolism,T3,L-arginine degradation XIII 
+543,lefse_res_t4,Pwy38,4.082412615,High Stability (HS),3.58,2.11E-05,L-arginine degradation XIII (reductive Stickland reaction),Amino acid metabolism,T4,L-arginine degradation XIII 
+585,lefse_res_t4,Pwy109,3.515061482,Recovered-LS,3.03,0.013824833,L-citrulline biosynthesis,Amino acid metabolism,T4,L-citrulline biosynthesis
+446,lefse_res_t3,Pwy76,3.687100733,Low Stability (LS),3.04,0.04118513,L-cysteine biosynthesis VI (from L-methionine),Amino acid metabolism,T3,L-cysteine biosynthesis VI 
+28,lefse_res_t0_post,Pwy37,4.165582413,High Stability (HS),3.62,0.009925536,L-histidine biosynthesis,Amino acid metabolism,T0-Post,L-histidine biosynthesis
+121,lefse_res_t0_pre,Pwy37,4.125961377,High Stability (HS),3.54,0.007493748,L-histidine biosynthesis,Amino acid metabolism,T0-Pre,L-histidine biosynthesis
+224,lefse_res_t1,Pwy37,4.221490947,High Stability (HS),3.65,5.54E-05,L-histidine biosynthesis,Amino acid metabolism,T1,L-histidine biosynthesis
+314,lefse_res_t2,Pwy37,4.244758014,High Stability (HS),3.68,0.000117353,L-histidine biosynthesis,Amino acid metabolism,T2,L-histidine biosynthesis
+418,lefse_res_t3,Pwy37,4.19267432,High Stability (HS),3.64,1.52E-05,L-histidine biosynthesis,Amino acid metabolism,T3,L-histidine biosynthesis
+542,lefse_res_t4,Pwy37,4.181933266,High Stability (HS),3.61,1.19E-05,L-histidine biosynthesis,Amino acid metabolism,T4,L-histidine biosynthesis
+35,lefse_res_t0_post,Pwy46,4.089467116,High Stability (HS),3.53,0.010746855,L-histidine degradation I,Amino acid metabolism,T0-Post,L-histidine degradation I
+128,lefse_res_t0_pre,Pwy46,4.002875697,High Stability (HS),3.42,0.037059275,L-histidine degradation I,Amino acid metabolism,T0-Pre,L-histidine degradation I
+231,lefse_res_t1,Pwy46,4.191634913,High Stability (HS),3.65,0.003317392,L-histidine degradation I,Amino acid metabolism,T1,L-histidine degradation I
+321,lefse_res_t2,Pwy46,4.129668283,High Stability (HS),3.6,0.00022496,L-histidine degradation I,Amino acid metabolism,T2,L-histidine degradation I
+426,lefse_res_t3,Pwy46,4.077521769,High Stability (HS),3.56,2.99E-05,L-histidine degradation I,Amino acid metabolism,T3,L-histidine degradation I
+551,lefse_res_t4,Pwy46,4.056815652,High Stability (HS),3.51,0.000968302,L-histidine degradation I,Amino acid metabolism,T4,L-histidine degradation I
+31,lefse_res_t0_post,Pwy40,4.037976732,High Stability (HS),3.64,0.005377581,L-histidine degradation II,Amino acid metabolism,T0-Post,L-histidine degradation II
+124,lefse_res_t0_pre,Pwy40,3.934434437,High Stability (HS),3.47,0.007657935,L-histidine degradation II,Amino acid metabolism,T0-Pre,L-histidine degradation II
+227,lefse_res_t1,Pwy40,4.148868395,High Stability (HS),3.75,0.000102735,L-histidine degradation II,Amino acid metabolism,T1,L-histidine degradation II
+317,lefse_res_t2,Pwy40,4.081685019,High Stability (HS),3.66,8.40E-05,L-histidine degradation II,Amino acid metabolism,T2,L-histidine degradation II
+421,lefse_res_t3,Pwy40,4.019946497,High Stability (HS),3.62,3.02E-06,L-histidine degradation II,Amino acid metabolism,T3,L-histidine degradation II
+545,lefse_res_t4,Pwy40,3.984692536,High Stability (HS),3.61,9.94E-06,L-histidine degradation II,Amino acid metabolism,T4,L-histidine degradation II
+130,lefse_res_t0_pre,Pwy50,3.96741812,Reduced Stability,3.23,0.033959007,L-isoleucine biosynthesis I (from threonine),Amino acid metabolism,T0-Pre,L-isoleucine biosynthesis I 
+234,lefse_res_t1,Pwy50,4.040139704,Reduced Stability,3.12,0.019945602,L-isoleucine biosynthesis I (from threonine),Amino acid metabolism,T1,L-isoleucine biosynthesis I 
+554,lefse_res_t4,Pwy50,4.009240855,Adaptive Stability,3.21,0.00889773,L-isoleucine biosynthesis I (from threonine),Amino acid metabolism,T4,L-isoleucine biosynthesis I 
+142,lefse_res_t0_pre,Pwy72,3.940345814,Reduced Stability,3.28,0.017939221,L-isoleucine biosynthesis III,Amino acid metabolism,T0-Pre,L-isoleucine biosynthesis III
+244,lefse_res_t1,Pwy72,4.006364981,Reduced Stability,3.16,0.033422628,L-isoleucine biosynthesis III,Amino acid metabolism,T1,L-isoleucine biosynthesis III
+566,lefse_res_t4,Pwy72,3.970728324,Adaptive Stability,3.25,0.004306596,L-isoleucine biosynthesis III,Amino acid metabolism,T4,L-isoleucine biosynthesis III
+238,lefse_res_t1,Pwy59,3.966441485,High Stability (HS),3.22,0.003827288,L-lysine biosynthesis I,Amino acid metabolism,T1,L-lysine biosynthesis I
+328,lefse_res_t2,Pwy59,3.937300197,High Stability (HS),3.32,0.000200356,L-lysine biosynthesis I,Amino acid metabolism,T2,L-lysine biosynthesis I
+434,lefse_res_t3,Pwy59,3.921604249,High Stability (HS),3.17,0.004816561,L-lysine biosynthesis I,Amino acid metabolism,T3,L-lysine biosynthesis I
+449,lefse_res_t3,Pwy80,3.513908401,Adaptive Stability,3.03,0.032209274,L-lysine biosynthesis II,Amino acid metabolism,T3,L-lysine biosynthesis II
+37,lefse_res_t0_post,Pwy52,4.034983119,High Stability (HS),3.42,0.003996571,L-lysine biosynthesis III,Amino acid metabolism,T0-Post,L-lysine biosynthesis III
+131,lefse_res_t0_pre,Pwy52,3.937858697,High Stability (HS),3.06,0.035099092,L-lysine biosynthesis III,Amino acid metabolism,T0-Pre,L-lysine biosynthesis III
+235,lefse_res_t1,Pwy52,4.031797351,High Stability (HS),3.28,0.000519728,L-lysine biosynthesis III,Amino acid metabolism,T1,L-lysine biosynthesis III
+324,lefse_res_t2,Pwy52,4.066732723,High Stability (HS),3.38,0.001533998,L-lysine biosynthesis III,Amino acid metabolism,T2,L-lysine biosynthesis III
+430,lefse_res_t3,Pwy52,4.021639139,High Stability (HS),3.28,5.85E-05,L-lysine biosynthesis III,Amino acid metabolism,T3,L-lysine biosynthesis III
+556,lefse_res_t4,Pwy52,4.020814675,High Stability (HS),3.14,0.002028237,L-lysine biosynthesis III,Amino acid metabolism,T4,L-lysine biosynthesis III
+236,lefse_res_t1,Pwy57,3.979527737,High Stability (HS),3.23,0.016089376,L-lysine biosynthesis VI,Amino acid metabolism,T1,L-lysine biosynthesis VI
+326,lefse_res_t2,Pwy57,3.944069192,High Stability (HS),3.32,0.003298205,L-lysine biosynthesis VI,Amino acid metabolism,T2,L-lysine biosynthesis VI
+580,lefse_res_t4,Pwy100,3.656693599,Low Stability (LS),3.03,0.029088017,L-methionine biosynthesis II,Amino acid metabolism,T4,L-methionine biosynthesis II
+86,lefse_res_t0_post,Pwy152,3.652024265,Recovered-LS,3.21,0.000662854,L-methionine biosynthesis III,Amino acid metabolism,T0-Post,L-methionine biosynthesis III
+180,lefse_res_t0_pre,Pwy152,3.68010893,Adaptive Stability,3.25,0.000166,L-methionine biosynthesis III,Amino acid metabolism,T0-Pre,L-methionine biosynthesis III
+271,lefse_res_t1,Pwy152,3.619983289,Adaptive Stability,3.2,0.001717608,L-methionine biosynthesis III,Amino acid metabolism,T1,L-methionine biosynthesis III
+367,lefse_res_t2,Pwy152,3.637435809,Adaptive Stability,3.26,0.000513366,L-methionine biosynthesis III,Amino acid metabolism,T2,L-methionine biosynthesis III
+485,lefse_res_t3,Pwy152,3.66522412,Adaptive Stability,3.19,0.000588926,L-methionine biosynthesis III,Amino acid metabolism,T3,L-methionine biosynthesis III
+605,lefse_res_t4,Pwy152,3.68497127,Recovered-LS,3.23,0.000195758,L-methionine biosynthesis III,Amino acid metabolism,T4,L-methionine biosynthesis III
+88,lefse_res_t0_post,Pwy154,3.769117812,Recovered-LS,3.36,8.32E-05,L-methionine biosynthesis IV,Amino acid metabolism,T0-Post,L-methionine biosynthesis IV
+181,lefse_res_t0_pre,Pwy154,3.641212387,Reduced Stability,3.25,0.002815566,L-methionine biosynthesis IV,Amino acid metabolism,T0-Pre,L-methionine biosynthesis IV
+272,lefse_res_t1,Pwy154,3.706325769,Reduced Stability,3.24,0.000587785,L-methionine biosynthesis IV,Amino acid metabolism,T1,L-methionine biosynthesis IV
+368,lefse_res_t2,Pwy154,3.701237424,Recovered-LS,3.29,0.001804394,L-methionine biosynthesis IV,Amino acid metabolism,T2,L-methionine biosynthesis IV
+486,lefse_res_t3,Pwy154,3.671343946,Reduced Stability,3.28,0.00045293,L-methionine biosynthesis IV,Amino acid metabolism,T3,L-methionine biosynthesis IV
+606,lefse_res_t4,Pwy154,3.773623224,Recovered-LS,3.35,0.000357056,L-methionine biosynthesis IV,Amino acid metabolism,T4,L-methionine biosynthesis IV
+136,lefse_res_t0_pre,Pwy61,3.954587733,High Stability (HS),3.29,0.013069201,L-ornithine biosynthesis I,Amino acid metabolism,T0-Pre,L-ornithine biosynthesis I
+330,lefse_res_t2,Pwy61,4.042097282,High Stability (HS),3.46,0.000342894,L-ornithine biosynthesis I,Amino acid metabolism,T2,L-ornithine biosynthesis I
+436,lefse_res_t3,Pwy61,4.000278193,High Stability (HS),3.37,6.42E-05,L-ornithine biosynthesis I,Amino acid metabolism,T3,L-ornithine biosynthesis I
+560,lefse_res_t4,Pwy61,3.993801126,High Stability (HS),3.34,0.000260579,L-ornithine biosynthesis I,Amino acid metabolism,T4,L-ornithine biosynthesis I
+406,lefse_res_t3,Pwy21,4.105335546,High Stability (HS),3.16,0.027676864,L-valine biosynthesis,Amino acid metabolism,T3,L-valine biosynthesis
+530,lefse_res_t4,Pwy21,4.119678954,High Stability (HS),3.25,0.000750481,L-valine biosynthesis,Amino acid metabolism,T4,L-valine biosynthesis
+143,lefse_res_t0_pre,Pwy73,3.848667896,Reduced Stability,3.24,0.006837159,superpathway of aromatic amino acid biosynthesis,Amino acid metabolism,T0-Pre,Aromatic amino acid biosynthesis
+567,lefse_res_t4,Pwy73,3.860183879,Reduced Stability,3.13,0.000187646,superpathway of aromatic amino acid biosynthesis,Amino acid metabolism,T4,Aromatic amino acid biosynthesis
+549,lefse_res_t4,Pwy44,3.979644358,Adaptive Stability,3.04,0.030530337,superpathway of branched chain amino acid biosynthesis,Amino acid metabolism,T4,Branched chain amino acid biosynthesis
+200,lefse_res_t0_pre,Pwy255,3.596362488,Adaptive Stability,3.21,0.004074118,superpathway of L-alanine biosynthesis,Amino acid metabolism,T0-Pre,L-alanine biosynthesis
+279,lefse_res_t1,Pwy255,3.499315432,Adaptive Stability,3.21,0.012573836,superpathway of L-alanine biosynthesis,Amino acid metabolism,T1,L-alanine biosynthesis
+383,lefse_res_t2,Pwy255,3.529729078,Adaptive Stability,3.22,0.009604532,superpathway of L-alanine biosynthesis,Amino acid metabolism,T2,L-alanine biosynthesis
+509,lefse_res_t3,Pwy255,3.472422562,Adaptive Stability,3.13,0.010964887,superpathway of L-alanine biosynthesis,Amino acid metabolism,T3,L-alanine biosynthesis
+623,lefse_res_t4,Pwy255,3.496922044,Adaptive Stability,3.06,0.036324574,superpathway of L-alanine biosynthesis,Amino acid metabolism,T4,L-alanine biosynthesis
+371,lefse_res_t2,Pwy175,3.609417081,Recovered-LS,3.17,0.000186659,superpathway of L-aspartate and L-asparagine biosynthesis,Amino acid metabolism,T2,L-aspartate and L-asparagine biosynthesis
+82,lefse_res_t0_post,Pwy146,3.637894941,Reduced Stability,3.26,0.000223169,superpathway of L-cysteine biosynthesis (mammalian),Amino acid metabolism,T0-Post,L-cysteine biosynthesis 
+179,lefse_res_t0_pre,Pwy146,3.464098561,Adaptive Stability,3.03,0.010390084,superpathway of L-cysteine biosynthesis (mammalian),Amino acid metabolism,T0-Pre,L-cysteine biosynthesis 
+270,lefse_res_t1,Pwy146,3.556959206,Adaptive Stability,3.12,0.00306893,superpathway of L-cysteine biosynthesis (mammalian),Amino acid metabolism,T1,L-cysteine biosynthesis 
+366,lefse_res_t2,Pwy146,3.940073159,Recovered-HS,3.71,0.01614574,superpathway of L-cysteine biosynthesis (mammalian),Amino acid metabolism,T2,L-cysteine biosynthesis 
+483,lefse_res_t3,Pwy146,3.535016141,Adaptive Stability,3.11,2.87E-05,superpathway of L-cysteine biosynthesis (mammalian),Amino acid metabolism,T3,L-cysteine biosynthesis 
+64,lefse_res_t0_post,Pwy122,3.877920419,Reduced Stability,3.22,0.004124326,superpathway of L-isoleucine biosynthesis I,Amino acid metabolism,T0-Post,L-isoleucine biosynthesis I
+161,lefse_res_t0_pre,Pwy122,3.826393198,Adaptive Stability,3.26,0.005930068,superpathway of L-isoleucine biosynthesis I,Amino acid metabolism,T0-Pre,L-isoleucine biosynthesis I
+348,lefse_res_t2,Pwy122,3.829861676,Adaptive Stability,3.24,0.005103931,superpathway of L-isoleucine biosynthesis I,Amino acid metabolism,T2,L-isoleucine biosynthesis I
+463,lefse_res_t3,Pwy122,3.761909298,Reduced Stability,3.13,0.025554211,superpathway of L-isoleucine biosynthesis I,Amino acid metabolism,T3,L-isoleucine biosynthesis I
+588,lefse_res_t4,Pwy122,3.843104285,Recovered-LS,3.09,0.00920069,superpathway of L-isoleucine biosynthesis I,Amino acid metabolism,T4,L-isoleucine biosynthesis I
+233,lefse_res_t1,Pwy48,4.033656556,High Stability (HS),3.34,0.003927426,"superpathway of L-lysine, L-threonine and L-methionine biosynthesis II",Amino acid metabolism,T1,"L-lysine, L-threonine and L-methionine biosynthesis II"
+323,lefse_res_t2,Pwy48,3.991570618,High Stability (HS),3.4,0.000436634,"superpathway of L-lysine, L-threonine and L-methionine biosynthesis II",Amino acid metabolism,T2,"L-lysine, L-threonine and L-methionine biosynthesis II"
+428,lefse_res_t3,Pwy48,3.984822055,High Stability (HS),3.31,0.000403719,"superpathway of L-lysine, L-threonine and L-methionine biosynthesis II",Amino acid metabolism,T3,"L-lysine, L-threonine and L-methionine biosynthesis II"
+553,lefse_res_t4,Pwy48,3.979783504,High Stability (HS),3.17,0.02269412,"superpathway of L-lysine, L-threonine and L-methionine biosynthesis II",Amino acid metabolism,T4,"L-lysine, L-threonine and L-methionine biosynthesis II"
+100,lefse_res_t0_post,Pwy211,3.57797651,Recovered-LS,3.15,0.005982717,superpathway of L-methionine biosynthesis (by sulfhydrylation),Amino acid metabolism,T0-Post,L-methionine biosynthesis 
+194,lefse_res_t0_pre,Pwy211,3.590992109,Adaptive Stability,3.18,0.000170316,superpathway of L-methionine biosynthesis (by sulfhydrylation),Amino acid metabolism,T0-Pre,L-methionine biosynthesis 
+378,lefse_res_t2,Pwy211,3.551266173,Reduced Stability,3.17,0.000218407,superpathway of L-methionine biosynthesis (by sulfhydrylation),Amino acid metabolism,T2,L-methionine biosynthesis 
+507,lefse_res_t3,Pwy211,3.559765709,Recovered-LS,3.07,0.000163525,superpathway of L-methionine biosynthesis (by sulfhydrylation),Amino acid metabolism,T3,L-methionine biosynthesis 
+621,lefse_res_t4,Pwy211,3.597280523,Recovered-LS,3.1,0.009273631,superpathway of L-methionine biosynthesis (by sulfhydrylation),Amino acid metabolism,T4,L-methionine biosynthesis 
+91,lefse_res_t0_post,Pwy160,3.44611296,Reduced Stability,3.02,0.039043261,superpathway of L-methionine biosynthesis (transsulfuration),Amino acid metabolism,T0-Post,L-methionine biosynthesis 
+488,lefse_res_t3,Pwy160,3.435005855,Reduced Stability,3.04,0.001485177,superpathway of L-methionine biosynthesis (transsulfuration),Amino acid metabolism,T3,L-methionine biosynthesis 
+158,lefse_res_t0_pre,Pwy108,3.713865788,Adaptive Stability,3.19,0.001325683,superpathway of L-phenylalanine biosynthesis,Amino acid metabolism,T0-Pre,L-phenylalanine biosynthesis
+345,lefse_res_t2,Pwy108,3.707498471,Adaptive Stability,3.21,0.015744866,superpathway of L-phenylalanine biosynthesis,Amino acid metabolism,T2,L-phenylalanine biosynthesis
+459,lefse_res_t3,Pwy108,3.660447838,Recovered-LS,3.04,0.002227015,superpathway of L-phenylalanine biosynthesis,Amino acid metabolism,T3,L-phenylalanine biosynthesis
+584,lefse_res_t4,Pwy108,3.719820102,Adaptive Stability,3.14,0.004783004,superpathway of L-phenylalanine biosynthesis,Amino acid metabolism,T4,L-phenylalanine biosynthesis
+155,lefse_res_t0_pre,Pwy102,3.767609916,Reduced Stability,3.25,0.002721477,superpathway of L-serine and glycine biosynthesis I,Amino acid metabolism,T0-Pre,L-serine and glycine biosynthesis I
+251,lefse_res_t1,Pwy102,4.524496384,Recovered-LS,4.13,0.027718981,superpathway of L-serine and glycine biosynthesis I,Amino acid metabolism,T1,L-serine and glycine biosynthesis I
+342,lefse_res_t2,Pwy102,3.786408608,Low Stability (LS),3.29,0.005164845,superpathway of L-serine and glycine biosynthesis I,Amino acid metabolism,T2,L-serine and glycine biosynthesis I
+456,lefse_res_t3,Pwy102,3.782000862,Adaptive Stability,3.21,0.000304687,superpathway of L-serine and glycine biosynthesis I,Amino acid metabolism,T3,L-serine and glycine biosynthesis I
+581,lefse_res_t4,Pwy102,3.796146781,Recovered-LS,3.17,0.027991749,superpathway of L-serine and glycine biosynthesis I,Amino acid metabolism,T4,L-serine and glycine biosynthesis I
+36,lefse_res_t0_post,Pwy47,4.016091339,High Stability (HS),3.33,0.007794565,superpathway of L-threonine biosynthesis,Amino acid metabolism,T0-Post,L-threonine biosynthesis
+129,lefse_res_t0_pre,Pwy47,3.989914224,High Stability (HS),3.25,0.006906367,superpathway of L-threonine biosynthesis,Amino acid metabolism,T0-Pre,L-threonine biosynthesis
+232,lefse_res_t1,Pwy47,4.069324613,High Stability (HS),3.41,0.000274554,superpathway of L-threonine biosynthesis,Amino acid metabolism,T1,L-threonine biosynthesis
+322,lefse_res_t2,Pwy47,4.116139279,High Stability (HS),3.52,0.000244841,superpathway of L-threonine biosynthesis,Amino acid metabolism,T2,L-threonine biosynthesis
+427,lefse_res_t3,Pwy47,4.062575818,High Stability (HS),3.4,1.61E-05,superpathway of L-threonine biosynthesis,Amino acid metabolism,T3,L-threonine biosynthesis
+552,lefse_res_t4,Pwy47,4.059477715,High Stability (HS),3.33,0.000165155,superpathway of L-threonine biosynthesis,Amino acid metabolism,T4,L-threonine biosynthesis
+157,lefse_res_t0_pre,Pwy105,3.692554657,Adaptive Stability,3.11,0.003057901,superpathway of L-tyrosine biosynthesis,Amino acid metabolism,T0-Pre,L-tyrosine biosynthesis
+344,lefse_res_t2,Pwy105,3.700675934,Adaptive Stability,3.19,0.011467252,superpathway of L-tyrosine biosynthesis,Amino acid metabolism,T2,L-tyrosine biosynthesis
+458,lefse_res_t3,Pwy105,3.664979526,Adaptive Stability,3.01,0.00537334,superpathway of L-tyrosine biosynthesis,Amino acid metabolism,T3,L-tyrosine biosynthesis
+583,lefse_res_t4,Pwy105,3.725909173,Adaptive Stability,3.14,0.000174891,superpathway of L-tyrosine biosynthesis,Amino acid metabolism,T4,L-tyrosine biosynthesis
+489,lefse_res_t3,Pwy161,3.505718972,Reduced Stability,3.09,0.001431581,superpathway of S-adenosyl-L-methionine biosynthesis,Amino acid metabolism,T3,S-adenosyl-L-methionine biosynthesis
+71,lefse_res_t0_post,Pwy130,3.742058513,Recovered-LS,3.3,0.002377954,superpathway of sulfate assimilation and cysteine biosynthesis,Amino acid metabolism,T0-Post,Sulfate assimilation and cysteine biosynthesis
+168,lefse_res_t0_pre,Pwy130,3.591798495,Adaptive Stability,3.16,0.008802629,superpathway of sulfate assimilation and cysteine biosynthesis,Amino acid metabolism,T0-Pre,Sulfate assimilation and cysteine biosynthesis
+260,lefse_res_t1,Pwy130,3.599758367,Adaptive Stability,3.05,0.011948441,superpathway of sulfate assimilation and cysteine biosynthesis,Amino acid metabolism,T1,Sulfate assimilation and cysteine biosynthesis
+355,lefse_res_t2,Pwy130,3.599637381,Reduced Stability,3.18,0.00780569,superpathway of sulfate assimilation and cysteine biosynthesis,Amino acid metabolism,T2,Sulfate assimilation and cysteine biosynthesis
+470,lefse_res_t3,Pwy130,3.652004424,Recovered-LS,3.18,0.000114113,superpathway of sulfate assimilation and cysteine biosynthesis,Amino acid metabolism,T3,Sulfate assimilation and cysteine biosynthesis
+594,lefse_res_t4,Pwy130,3.602519691,Recovered-LS,3.05,0.030378068,superpathway of sulfate assimilation and cysteine biosynthesis,Amino acid metabolism,T4,Sulfate assimilation and cysteine biosynthesis
+197,lefse_res_t0_pre,Pwy227,3.481849708,Adaptive Stability,3.13,0.001353981,superpathway of sulfur amino acid biosynthesis (Saccharomyces cerevisiae),Amino acid metabolism,T0-Pre,Sulfur amino acid biosynthesis 
+380,lefse_res_t2,Pwy227,3.470406013,Adaptive Stability,3.15,0.00044065,superpathway of sulfur amino acid biosynthesis (Saccharomyces cerevisiae),Amino acid metabolism,T2,Sulfur amino acid biosynthesis 
+12,lefse_res_t0_post,Pwy15,4.149182166,Low Stability (LS),3.52,0.026414619,tetrapyrrole biosynthesis I (from glutamate),Amino acid metabolism,T0-Post,Tetrapyrrole biosynthesis I 
+108,lefse_res_t0_pre,Pwy15,4.048940249,High Stability (HS),3.4,0.008919749,tetrapyrrole biosynthesis I (from glutamate),Amino acid metabolism,T0-Pre,Tetrapyrrole biosynthesis I 
+212,lefse_res_t1,Pwy15,4.158268178,High Stability (HS),3.56,0.000112816,tetrapyrrole biosynthesis I (from glutamate),Amino acid metabolism,T1,Tetrapyrrole biosynthesis I 
+296,lefse_res_t2,Pwy15,4.153531693,High Stability (HS),3.59,1.21E-05,tetrapyrrole biosynthesis I (from glutamate),Amino acid metabolism,T2,Tetrapyrrole biosynthesis I 
+400,lefse_res_t3,Pwy15,4.108435205,High Stability (HS),3.52,2.93E-06,tetrapyrrole biosynthesis I (from glutamate),Amino acid metabolism,T3,Tetrapyrrole biosynthesis I 
+524,lefse_res_t4,Pwy15,4.083125599,High Stability (HS),3.45,7.11E-05,tetrapyrrole biosynthesis I (from glutamate),Amino acid metabolism,T4,Tetrapyrrole biosynthesis I 
+79,lefse_res_t0_post,Pwy139,3.64341205,Recovered-LS,3.23,0.048659988,phytol degradation,Lipid metabolism,T0-Post,Phytol degradation
+174,lefse_res_t0_pre,Pwy139,3.586897414,Adaptive Stability,3.09,0.009534567,phytol degradation,Lipid metabolism,T0-Pre,Phytol degradation
+264,lefse_res_t1,Pwy139,4.336891187,Recovered-LS,3.94,0.008579828,phytol degradation,Lipid metabolism,T1,Phytol degradation
+361,lefse_res_t2,Pwy139,3.622947775,Adaptive Stability,3.21,0.004448507,phytol degradation,Lipid metabolism,T2,Phytol degradation
+477,lefse_res_t3,Pwy139,3.619945779,Adaptive Stability,3.1,0.029463602,phytol degradation,Lipid metabolism,T3,Phytol degradation
+599,lefse_res_t4,Pwy139,3.670367718,Adaptive Stability,3.12,0.009699226,phytol degradation,Lipid metabolism,T4,Phytol degradation
+39,lefse_res_t0_post,Pwy60,3.823912049,Reduced Stability,3.39,0.000807292,oleate biosynthesis IV (anaerobic),Lipid metabolism,T0-Post,Oleate biosynthesis IV 
+135,lefse_res_t0_pre,Pwy60,3.761065295,Recovered-HS,3.23,0.011748239,oleate biosynthesis IV (anaerobic),Lipid metabolism,T0-Pre,Oleate biosynthesis IV 
+329,lefse_res_t2,Pwy60,3.781331863,Recovered-LS,3.29,0.024569037,oleate biosynthesis IV (anaerobic),Lipid metabolism,T2,Oleate biosynthesis IV 
+435,lefse_res_t3,Pwy60,3.773540852,Recovered-LS,3.19,0.018532631,oleate biosynthesis IV (anaerobic),Lipid metabolism,T3,Oleate biosynthesis IV 
+40,lefse_res_t0_post,Pwy62,3.820727793,Reduced Stability,3.38,0.001177118,palmitoleate biosynthesis I (from (5Z)-dodec-5-enoate),Lipid metabolism,T0-Post,Palmitoleate biosynthesis I 
+137,lefse_res_t0_pre,Pwy62,3.760942434,Recovered-HS,3.22,0.015534678,palmitoleate biosynthesis I (from (5Z)-dodec-5-enoate),Lipid metabolism,T0-Pre,Palmitoleate biosynthesis I 
+331,lefse_res_t2,Pwy62,3.771162575,Recovered-LS,3.26,0.03332559,palmitoleate biosynthesis I (from (5Z)-dodec-5-enoate),Lipid metabolism,T2,Palmitoleate biosynthesis I 
+437,lefse_res_t3,Pwy62,3.761614111,Recovered-LS,3.15,0.026254011,palmitoleate biosynthesis I (from (5Z)-dodec-5-enoate),Lipid metabolism,T3,Palmitoleate biosynthesis I 
+41,lefse_res_t0_post,Pwy64,3.783710041,Reduced Stability,3.37,0.000424737,(5Z)-dodecenoate biosynthesis I,Lipid metabolism,T0-Post,(5Z)-dodecenoate biosynthesis I
+138,lefse_res_t0_pre,Pwy64,3.74722828,Recovered-LS,3.22,0.005567191,(5Z)-dodecenoate biosynthesis I,Lipid metabolism,T0-Pre,(5Z)-dodecenoate biosynthesis I
+333,lefse_res_t2,Pwy64,3.819206911,Recovered-LS,3.37,0.002654602,(5Z)-dodecenoate biosynthesis I,Lipid metabolism,T2,(5Z)-dodecenoate biosynthesis I
+439,lefse_res_t3,Pwy64,3.870285452,Reduced Stability,3.37,0.004549462,(5Z)-dodecenoate biosynthesis I,Lipid metabolism,T3,(5Z)-dodecenoate biosynthesis I
+562,lefse_res_t4,Pwy64,3.698719888,Recovered-LS,3.12,0.037527531,(5Z)-dodecenoate biosynthesis I,Lipid metabolism,T4,(5Z)-dodecenoate biosynthesis I
+192,lefse_res_t0_pre,Pwy206,3.406275748,Adaptive Stability,3.09,0.042848412,(5Z)-dodecenoate biosynthesis II,Lipid metabolism,T0-Pre,(5Z)-dodecenoate biosynthesis II
+376,lefse_res_t2,Pwy206,3.437129132,Recovered-LS,3.17,0.038996257,(5Z)-dodecenoate biosynthesis II,Lipid metabolism,T2,(5Z)-dodecenoate biosynthesis II
+505,lefse_res_t3,Pwy206,3.452094706,Reduced Stability,3.13,0.01200945,(5Z)-dodecenoate biosynthesis II,Lipid metabolism,T3,(5Z)-dodecenoate biosynthesis II
+47,lefse_res_t0_post,Pwy82,3.601281242,Recovered-LS,3.12,0.022330031,CDP-diacylglycerol biosynthesis I,Lipid metabolism,T0-Post,CDP-diacylglycerol biosynthesis I
+149,lefse_res_t0_pre,Pwy82,3.465859486,Recovered-LS,3.03,0.011361003,CDP-diacylglycerol biosynthesis I,Lipid metabolism,T0-Pre,CDP-diacylglycerol biosynthesis I
+573,lefse_res_t4,Pwy82,3.5050502,Adaptive Stability,3.07,0.002684975,CDP-diacylglycerol biosynthesis I,Lipid metabolism,T4,CDP-diacylglycerol biosynthesis I
+46,lefse_res_t0_post,Pwy81,3.602710738,Recovered-LS,3.1,0.030027221,CDP-diacylglycerol biosynthesis II,Lipid metabolism,T0-Post,CDP-diacylglycerol biosynthesis II
+148,lefse_res_t0_pre,Pwy81,3.480410625,Recovered-LS,3.03,0.019182203,CDP-diacylglycerol biosynthesis II,Lipid metabolism,T0-Pre,CDP-diacylglycerol biosynthesis II
+572,lefse_res_t4,Pwy81,3.514745428,Adaptive Stability,3.04,0.010512515,CDP-diacylglycerol biosynthesis II,Lipid metabolism,T4,CDP-diacylglycerol biosynthesis II
+67,lefse_res_t0_post,Pwy125,3.827102505,Reduced Stability,3.44,0.000103062,cis-vaccenate biosynthesis,Lipid metabolism,T0-Post,Cis-vaccenate biosynthesis
+164,lefse_res_t0_pre,Pwy125,3.739037635,Recovered-HS,3.31,0.000819067,cis-vaccenate biosynthesis,Lipid metabolism,T0-Pre,Cis-vaccenate biosynthesis
+257,lefse_res_t1,Pwy125,3.688985597,Recovered-LS,3.24,0.003783262,cis-vaccenate biosynthesis,Lipid metabolism,T1,Cis-vaccenate biosynthesis
+351,lefse_res_t2,Pwy125,3.845049983,Recovered-LS,3.44,0.000494036,cis-vaccenate biosynthesis,Lipid metabolism,T2,Cis-vaccenate biosynthesis
+466,lefse_res_t3,Pwy125,3.771356262,Recovered-LS,3.34,0.000314673,cis-vaccenate biosynthesis,Lipid metabolism,T3,Cis-vaccenate biosynthesis
+591,lefse_res_t4,Pwy125,3.811072582,Recovered-LS,3.39,0.000105634,cis-vaccenate biosynthesis,Lipid metabolism,T4,Cis-vaccenate biosynthesis
+186,lefse_res_t0_pre,Pwy181,3.415631564,Reduced Stability,3.12,0.008913728,fatty acid &beta;-oxidation I (generic),Lipid metabolism,T0-Pre,Fatty acid & beta-oxidation I 
+274,lefse_res_t1,Pwy181,3.406173457,Recovered-HS,3.05,0.025766842,fatty acid &beta;-oxidation I (generic),Lipid metabolism,T1,Fatty acid & beta-oxidation I 
+372,lefse_res_t2,Pwy181,3.377093484,Recovered-LS,3.09,0.038530786,fatty acid &beta;-oxidation I (generic),Lipid metabolism,T2,Fatty acid & beta-oxidation I 
+495,lefse_res_t3,Pwy181,3.524911501,Recovered-LS,3.2,0.001720922,fatty acid &beta;-oxidation I (generic),Lipid metabolism,T3,Fatty acid & beta-oxidation I 
+612,lefse_res_t4,Pwy181,3.556579274,Recovered-LS,3.22,0.004312728,fatty acid &beta;-oxidation I (generic),Lipid metabolism,T4,Fatty acid & beta-oxidation I 
+59,lefse_res_t0_post,Pwy115,3.910497055,Recovered-LS,3.5,0.002002505,fatty acid &beta;-oxidation II (plant peroxisome),Lipid metabolism,T0-Post,Fatty acid & beta-oxidation II 
+160,lefse_res_t0_pre,Pwy115,3.727361285,Recovered-HS,3.33,0.000678226,fatty acid &beta;-oxidation II (plant peroxisome),Lipid metabolism,T0-Pre,Fatty acid & beta-oxidation II 
+253,lefse_res_t1,Pwy115,3.753606742,Recovered-LS,3.21,0.044214866,fatty acid &beta;-oxidation II (plant peroxisome),Lipid metabolism,T1,Fatty acid & beta-oxidation II 
+347,lefse_res_t2,Pwy115,3.777483184,Recovered-LS,3.39,0.003845704,fatty acid &beta;-oxidation II (plant peroxisome),Lipid metabolism,T2,Fatty acid & beta-oxidation II 
+461,lefse_res_t3,Pwy115,3.815705782,Reduced Stability,3.4,0.000161779,fatty acid &beta;-oxidation II (plant peroxisome),Lipid metabolism,T3,Fatty acid & beta-oxidation II 
+586,lefse_res_t4,Pwy115,3.820691651,Recovered-LS,3.41,0.0108984,fatty acid &beta;-oxidation II (plant peroxisome),Lipid metabolism,T4,Fatty acid & beta-oxidation II 
+611,lefse_res_t4,Pwy180,3.374194073,Recovered-LS,3.05,0.003497144,"fatty acid &beta;-oxidation IV (unsaturated, even number)",Lipid metabolism,T4,Fatty acid & beta-oxidation IV 
+78,lefse_res_t0_post,Pwy138,3.72231724,Reduced Stability,3.32,0.000109935,fatty acid biosynthesis initiation (mitochondria),Lipid metabolism,T0-Post,Fatty acid biosynthesis initiation 
+173,lefse_res_t0_pre,Pwy138,3.63434119,Reduced Stability,3.3,0.000427151,fatty acid biosynthesis initiation (mitochondria),Lipid metabolism,T0-Pre,Fatty acid biosynthesis initiation 
+263,lefse_res_t1,Pwy138,3.589481476,Reduced Stability,3.16,0.000484871,fatty acid biosynthesis initiation (mitochondria),Lipid metabolism,T1,Fatty acid biosynthesis initiation 
+360,lefse_res_t2,Pwy138,3.662344826,Recovered-LS,3.29,0.000141735,fatty acid biosynthesis initiation (mitochondria),Lipid metabolism,T2,Fatty acid biosynthesis initiation 
+476,lefse_res_t3,Pwy138,3.593248656,Recovered-LS,3.2,0.000665406,fatty acid biosynthesis initiation (mitochondria),Lipid metabolism,T3,Fatty acid biosynthesis initiation 
+598,lefse_res_t4,Pwy138,3.70847135,Recovered-LS,3.32,6.67E-05,fatty acid biosynthesis initiation (mitochondria),Lipid metabolism,T4,Fatty acid biosynthesis initiation 
+38,lefse_res_t0_post,Pwy55,3.860106211,Reduced Stability,3.32,0.008762287,fatty acid elongation -- saturated,Lipid metabolism,T0-Post,Fatty acid elongation -- saturated
+133,lefse_res_t0_pre,Pwy55,4.007840658,Recovered-LS,3.56,0.005391447,fatty acid elongation -- saturated,Lipid metabolism,T0-Pre,Fatty acid elongation -- saturated
+325,lefse_res_t2,Pwy55,3.811758936,Recovered-LS,3.28,0.033534674,fatty acid elongation -- saturated,Lipid metabolism,T2,Fatty acid elongation -- saturated
+432,lefse_res_t3,Pwy55,3.826798714,Recovered-LS,3.23,0.010388387,fatty acid elongation -- saturated,Lipid metabolism,T3,Fatty acid elongation -- saturated
+558,lefse_res_t4,Pwy55,3.76374473,Recovered-LS,3.03,0.03951742,fatty acid elongation -- saturated,Lipid metabolism,T4,Fatty acid elongation -- saturated
+52,lefse_res_t0_post,Pwy97,3.552590557,Recovered-LS,3.16,0.004864016,phosphatidylglycerol biosynthesis I (plastidic),Lipid metabolism,T0-Post,Phosphatidylglycerol biosynthesis I 
+453,lefse_res_t3,Pwy97,3.431531615,Recovered-LS,3.05,0.000964333,phosphatidylglycerol biosynthesis I (plastidic),Lipid metabolism,T3,Phosphatidylglycerol biosynthesis I 
+577,lefse_res_t4,Pwy97,3.46568774,Adaptive Stability,3.06,0.004617328,phosphatidylglycerol biosynthesis I (plastidic),Lipid metabolism,T4,Phosphatidylglycerol biosynthesis I 
+53,lefse_res_t0_post,Pwy98,3.55239876,Recovered-LS,3.16,0.003373008,phosphatidylglycerol biosynthesis II (non-plastidic),Lipid metabolism,T0-Post,Phosphatidylglycerol biosynthesis II 
+578,lefse_res_t4,Pwy98,3.460972304,Adaptive Stability,3.07,0.004817899,phosphatidylglycerol biosynthesis II (non-plastidic),Lipid metabolism,T4,Phosphatidylglycerol biosynthesis II 
+54,lefse_res_t0_post,Pwy99,3.821696219,Reduced Stability,3.39,0.00184672,stearate biosynthesis II (bacteria and plants),Lipid metabolism,T0-Post,Stearate biosynthesis II 
+153,lefse_res_t0_pre,Pwy99,3.732640602,Recovered-HS,3.25,0.003068612,stearate biosynthesis II (bacteria and plants),Lipid metabolism,T0-Pre,Stearate biosynthesis II 
+341,lefse_res_t2,Pwy99,3.748783724,Recovered-LS,3.3,0.00932835,stearate biosynthesis II (bacteria and plants),Lipid metabolism,T2,Stearate biosynthesis II 
+454,lefse_res_t3,Pwy99,3.744087036,Recovered-LS,3.14,0.006184856,stearate biosynthesis II (bacteria and plants),Lipid metabolism,T3,Stearate biosynthesis II 
+579,lefse_res_t4,Pwy99,3.673758118,Recovered-HS,3.08,0.032920415,stearate biosynthesis II (bacteria and plants),Lipid metabolism,T4,Stearate biosynthesis II 
+95,lefse_res_t0_post,Pwy179,3.442580884,Recovered-LS,3.17,0.024871789,superpathway of phospholipid biosynthesis I (bacteria),Lipid metabolism,T0-Post,Phospholipid biosynthesis I 
+494,lefse_res_t3,Pwy179,3.41787378,Recovered-LS,3.05,0.007463513,superpathway of phospholipid biosynthesis I (bacteria),Lipid metabolism,T3,Phospholipid biosynthesis I 
+610,lefse_res_t4,Pwy179,3.383967301,Recovered-HS,3.03,0.002197392,superpathway of phospholipid biosynthesis I (bacteria),Lipid metabolism,T4,Phospholipid biosynthesis I 
+501,lefse_res_t3,Pwy197,3.534972161,Reduced Stability,3.17,0.013146314,ethanolamine utilization,Sugar metabolism,T3,Ethanolamine utilization
+61,lefse_res_t0_post,Pwy118,3.527824952,Low Stability (LS),3.11,0.022678879,catechol degradation III (ortho-cleavage pathway),Sugar metabolism,T0-Post,Catechol degradation III 
+63,lefse_res_t0_post,Pwy121,3.500162414,Low Stability (LS),3.07,0.023006246,catechol degradation to &beta;-ketoadipate,Sugar metabolism,T0-Post,Catechol degradation to & beta-ketoadipate
+83,lefse_res_t0_post,Pwy147,3.403907189,Recovered-LS,3.05,0.009980091,octane oxidation,Sugar metabolism,T0-Post,Octane oxidation
+34,lefse_res_t0_post,Pwy45,3.900851153,High Stability (HS),3.32,0.036872159,isoprene biosynthesis I,Sugar metabolism,T0-Post,Isoprene biosynthesis I
+127,lefse_res_t0_pre,Pwy45,3.963288215,High Stability (HS),3.27,0.027929238,isoprene biosynthesis I,Sugar metabolism,T0-Pre,Isoprene biosynthesis I
+230,lefse_res_t1,Pwy45,3.926697155,High Stability (HS),3.25,0.002022781,isoprene biosynthesis I,Sugar metabolism,T1,Isoprene biosynthesis I
+320,lefse_res_t2,Pwy45,4.044075509,High Stability (HS),3.51,9.45E-06,isoprene biosynthesis I,Sugar metabolism,T2,Isoprene biosynthesis I
+425,lefse_res_t3,Pwy45,4.02088896,High Stability (HS),3.43,7.50E-06,isoprene biosynthesis I,Sugar metabolism,T3,Isoprene biosynthesis I
+550,lefse_res_t4,Pwy45,4.013251996,High Stability (HS),3.41,0.000121163,isoprene biosynthesis I,Sugar metabolism,T4,Isoprene biosynthesis I
+21,lefse_res_t0_post,Pwy28,4.048239507,High Stability (HS),3.46,0.002126493,methylerythritol phosphate pathway I,Sugar metabolism,T0-Post,Methylerythritol phosphate pathway I
+115,lefse_res_t0_pre,Pwy28,4.011007047,High Stability (HS),3.33,0.017453047,methylerythritol phosphate pathway I,Sugar metabolism,T0-Pre,Methylerythritol phosphate pathway I
+219,lefse_res_t1,Pwy28,3.967121044,High Stability (HS),3.29,0.002981957,methylerythritol phosphate pathway I,Sugar metabolism,T1,Methylerythritol phosphate pathway I
+306,lefse_res_t2,Pwy28,4.112668971,High Stability (HS),3.58,1.28E-05,methylerythritol phosphate pathway I,Sugar metabolism,T2,Methylerythritol phosphate pathway I
+411,lefse_res_t3,Pwy28,4.065107239,High Stability (HS),3.47,1.60E-05,methylerythritol phosphate pathway I,Sugar metabolism,T3,Methylerythritol phosphate pathway I
+535,lefse_res_t4,Pwy28,4.056607069,High Stability (HS),3.46,9.65E-05,methylerythritol phosphate pathway I,Sugar metabolism,T4,Methylerythritol phosphate pathway I
+22,lefse_res_t0_post,Pwy29,3.950222131,High Stability (HS),3.32,0.028100156,methylerythritol phosphate pathway II,Sugar metabolism,T0-Post,Methylerythritol phosphate pathway II
+116,lefse_res_t0_pre,Pwy29,4.011007047,High Stability (HS),3.36,0.021489272,methylerythritol phosphate pathway II,Sugar metabolism,T0-Pre,Methylerythritol phosphate pathway II
+220,lefse_res_t1,Pwy29,3.963770657,High Stability (HS),3.34,0.001379285,methylerythritol phosphate pathway II,Sugar metabolism,T1,Methylerythritol phosphate pathway II
+307,lefse_res_t2,Pwy29,4.109655874,High Stability (HS),3.6,7.68E-06,methylerythritol phosphate pathway II,Sugar metabolism,T2,Methylerythritol phosphate pathway II
+412,lefse_res_t3,Pwy29,4.065107239,High Stability (HS),3.51,2.87E-06,methylerythritol phosphate pathway II,Sugar metabolism,T3,Methylerythritol phosphate pathway II
+536,lefse_res_t4,Pwy29,4.051813638,High Stability (HS),3.49,4.05E-05,methylerythritol phosphate pathway II,Sugar metabolism,T4,Methylerythritol phosphate pathway II
+87,lefse_res_t0_post,Pwy153,3.393437599,Low Stability (LS),3.03,0.010292863,2-methylcitrate cycle I,Sugar metabolism,T0-Post,2-methylcitrate cycle I
+58,lefse_res_t0_post,Pwy114,3.673867302,Recovered-LS,3.28,0.019335864,4-methylcatechol degradation (ortho cleavage),Sugar metabolism,T0-Post,4-methylcatechol degradation 
+278,lefse_res_t1,Pwy246,3.358978848,Adaptive Stability,3.02,0.032788291,acetyl-CoA fermentation to butanoate II,Sugar metabolism,T1,Acetyl-CoA fermentation to butanoate II
+68,lefse_res_t0_post,Pwy126,3.636459549,Reduced Stability,3.24,0.001137913,"anaerobic energy metabolism (invertebrates, cytosol)",Sugar metabolism,T0-Post,Anaerobic energy metabolism 
+165,lefse_res_t0_pre,Pwy126,3.657286512,Adaptive Stability,3.2,0.000149706,"anaerobic energy metabolism (invertebrates, cytosol)",Sugar metabolism,T0-Pre,Anaerobic energy metabolism 
+258,lefse_res_t1,Pwy126,3.631017941,Low Stability (LS),3.08,0.01318814,"anaerobic energy metabolism (invertebrates, cytosol)",Sugar metabolism,T1,Anaerobic energy metabolism 
+352,lefse_res_t2,Pwy126,3.629307868,Adaptive Stability,3.22,0.001495317,"anaerobic energy metabolism (invertebrates, cytosol)",Sugar metabolism,T2,Anaerobic energy metabolism 
+467,lefse_res_t3,Pwy126,3.565500961,Adaptive Stability,3.1,0.000856372,"anaerobic energy metabolism (invertebrates, cytosol)",Sugar metabolism,T3,Anaerobic energy metabolism 
+42,lefse_res_t0_post,Pwy70,3.848932526,Recovered-LS,3.26,0.030743357,Calvin-Benson-Bassham cycle,Sugar metabolism,T0-Post,Calvin-Benson-Bassham cycle
+140,lefse_res_t0_pre,Pwy70,3.729754248,Recovered-HS,3.07,0.039042906,Calvin-Benson-Bassham cycle,Sugar metabolism,T0-Pre,Calvin-Benson-Bassham cycle
+242,lefse_res_t1,Pwy70,3.884822375,Reduced Stability,3.29,0.000578295,Calvin-Benson-Bassham cycle,Sugar metabolism,T1,Calvin-Benson-Bassham cycle
+442,lefse_res_t3,Pwy70,3.854760907,Reduced Stability,3.24,0.00685317,Calvin-Benson-Bassham cycle,Sugar metabolism,T3,Calvin-Benson-Bassham cycle
+76,lefse_res_t0_post,Pwy135,3.510985051,Reduced Stability,3.1,0.003940338,CMP-3-deoxy-D-manno-octulosonate biosynthesis,Sugar metabolism,T0-Post,CMP-3-deoxy-D-manno-octulosonate biosynthesis
+358,lefse_res_t2,Pwy135,4.113299155,Reduced Stability,3.79,0.006739333,CMP-3-deoxy-D-manno-octulosonate biosynthesis,Sugar metabolism,T2,CMP-3-deoxy-D-manno-octulosonate biosynthesis
+90,lefse_res_t0_post,Pwy157,3.574467105,Reduced Stability,3.17,0.006656578,dTDP-&beta;-L-rhamnose biosynthesis,Sugar metabolism,T0-Post,DTDP-& beta-L-rhamnose biosynthesis
+182,lefse_res_t0_pre,Pwy157,3.577805521,Adaptive Stability,3.12,0.002396986,dTDP-&beta;-L-rhamnose biosynthesis,Sugar metabolism,T0-Pre,DTDP-& beta-L-rhamnose biosynthesis
+370,lefse_res_t2,Pwy157,3.599641879,Recovered-LS,3.12,0.03003007,dTDP-&beta;-L-rhamnose biosynthesis,Sugar metabolism,T2,DTDP-& beta-L-rhamnose biosynthesis
+487,lefse_res_t3,Pwy157,3.532865218,Adaptive Stability,3.05,0.012658069,dTDP-&beta;-L-rhamnose biosynthesis,Sugar metabolism,T3,DTDP-& beta-L-rhamnose biosynthesis
+607,lefse_res_t4,Pwy157,3.591076864,Recovered-LS,3.03,0.006274829,dTDP-&beta;-L-rhamnose biosynthesis,Sugar metabolism,T4,DTDP-& beta-L-rhamnose biosynthesis
+50,lefse_res_t0_post,Pwy88,3.560210874,Recovered-LS,3.15,0.015166829,formaldehyde assimilation II (assimilatory RuMP Cycle),Sugar metabolism,T0-Post,Formaldehyde assimilation II 
+96,lefse_res_t0_post,Pwy184,3.557665884,Reduced Stability,3.19,0.013117052,gluconeogenesis I,Sugar metabolism,T0-Post,Gluconeogenesis I
+187,lefse_res_t0_pre,Pwy184,3.594754205,Reduced Stability,3.11,0.029085787,gluconeogenesis I,Sugar metabolism,T0-Pre,Gluconeogenesis I
+275,lefse_res_t1,Pwy184,3.540227709,Recovered-HS,3.03,0.046319948,gluconeogenesis I,Sugar metabolism,T1,Gluconeogenesis I
+496,lefse_res_t3,Pwy184,3.650568326,Recovered-LS,3.2,0.000130843,gluconeogenesis I,Sugar metabolism,T3,Gluconeogenesis I
+613,lefse_res_t4,Pwy184,3.610462643,Recovered-LS,3.06,0.00963802,gluconeogenesis I,Sugar metabolism,T4,Gluconeogenesis I
+51,lefse_res_t0_post,Pwy95,3.50642164,Reduced Stability,3.17,0.032126194,gluconeogenesis III,Sugar metabolism,T0-Post,Gluconeogenesis III
+152,lefse_res_t0_pre,Pwy95,3.64346786,Adaptive Stability,3.15,0.010211505,gluconeogenesis III,Sugar metabolism,T0-Pre,Gluconeogenesis III
+249,lefse_res_t1,Pwy95,3.584916792,Adaptive Stability,3.1,0.032312622,gluconeogenesis III,Sugar metabolism,T1,Gluconeogenesis III
+340,lefse_res_t2,Pwy95,3.592576666,Recovered-LS,3.15,0.03294977,gluconeogenesis III,Sugar metabolism,T2,Gluconeogenesis III
+452,lefse_res_t3,Pwy95,3.653403919,Adaptive Stability,3.11,0.002702853,gluconeogenesis III,Sugar metabolism,T3,Gluconeogenesis III
+576,lefse_res_t4,Pwy95,3.657271372,Recovered-LS,3.09,0.014513272,gluconeogenesis III,Sugar metabolism,T4,Gluconeogenesis III
+193,lefse_res_t0_pre,Pwy207,3.712847337,Adaptive Stability,3.29,0.000575558,glucose and glucose-1-phosphate degradation,Sugar metabolism,T0-Pre,Glucose and glucose-1-phosphate degradation
+277,lefse_res_t1,Pwy207,3.659144115,Adaptive Stability,3.35,0.027257106,glucose and glucose-1-phosphate degradation,Sugar metabolism,T1,Glucose and glucose-1-phosphate degradation
+377,lefse_res_t2,Pwy207,3.657130729,Adaptive Stability,3.38,0.014404861,glucose and glucose-1-phosphate degradation,Sugar metabolism,T2,Glucose and glucose-1-phosphate degradation
+506,lefse_res_t3,Pwy207,3.573951324,Adaptive Stability,3.21,0.011775173,glucose and glucose-1-phosphate degradation,Sugar metabolism,T3,Glucose and glucose-1-phosphate degradation
+620,lefse_res_t4,Pwy207,3.941211562,Reduced Stability,3.39,0.031101685,glucose and glucose-1-phosphate degradation,Sugar metabolism,T4,Glucose and glucose-1-phosphate degradation
+172,lefse_res_t0_pre,Pwy136,3.656870321,Adaptive Stability,3.1,0.009097655,glycogen biosynthesis I (from ADP-D-Glucose),Sugar metabolism,T0-Pre,Glycogen biosynthesis I 
+359,lefse_res_t2,Pwy136,3.742837013,Adaptive Stability,3.22,0.001867321,glycogen biosynthesis I (from ADP-D-Glucose),Sugar metabolism,T2,Glycogen biosynthesis I 
+474,lefse_res_t3,Pwy136,3.684065684,Low Stability (LS),3.19,0.00348935,glycogen biosynthesis I (from ADP-D-Glucose),Sugar metabolism,T3,Glycogen biosynthesis I 
+269,lefse_res_t1,Pwy145,3.770065474,Low Stability (LS),3.1,0.024533583,glycogen degradation II,Sugar metabolism,T1,Glycogen degradation II
+482,lefse_res_t3,Pwy145,3.786686171,Low Stability (LS),3.1,0.008337774,glycogen degradation II,Sugar metabolism,T3,Glycogen degradation II
+132,lefse_res_t0_pre,Pwy53,3.741572591,Recovered-HS,3.08,0.019818295,glycolysis I (from glucose 6-phosphate),Sugar metabolism,T0-Pre,Glycolysis I 
+431,lefse_res_t3,Pwy53,3.731903282,Recovered-LS,3.21,0.000502558,glycolysis I (from glucose 6-phosphate),Sugar metabolism,T3,Glycolysis I 
+557,lefse_res_t4,Pwy53,3.713491474,Adaptive Stability,3.07,0.020962709,glycolysis I (from glucose 6-phosphate),Sugar metabolism,T4,Glycolysis I 
+45,lefse_res_t0_post,Pwy78,3.640472109,Reduced Stability,3.21,0.01765972,glycolysis II (from fructose 6-phosphate),Sugar metabolism,T0-Post,Glycolysis II 
+146,lefse_res_t0_pre,Pwy78,3.639714693,Reduced Stability,3.11,0.005661796,glycolysis II (from fructose 6-phosphate),Sugar metabolism,T0-Pre,Glycolysis II 
+338,lefse_res_t2,Pwy78,3.588214361,Reduced Stability,3.04,0.037794835,glycolysis II (from fructose 6-phosphate),Sugar metabolism,T2,Glycolysis II 
+448,lefse_res_t3,Pwy78,3.651486866,Recovered-LS,3.19,0.000240422,glycolysis II (from fructose 6-phosphate),Sugar metabolism,T3,Glycolysis II 
+571,lefse_res_t4,Pwy78,3.638206981,Recovered-LS,3.09,0.006243553,glycolysis II (from fructose 6-phosphate),Sugar metabolism,T4,Glycolysis II 
+70,lefse_res_t0_post,Pwy129,3.577836466,Reduced Stability,3.17,0.005227985,glyoxylate cycle,Sugar metabolism,T0-Post,Glyoxylate cycle
+167,lefse_res_t0_pre,Pwy129,3.605704424,Adaptive Stability,3.2,0.000312379,glyoxylate cycle,Sugar metabolism,T0-Pre,Glyoxylate cycle
+259,lefse_res_t1,Pwy129,3.573807372,Low Stability (LS),3.15,0.001389671,glyoxylate cycle,Sugar metabolism,T1,Glyoxylate cycle
+354,lefse_res_t2,Pwy129,3.513725986,Adaptive Stability,3.16,0.005115127,glyoxylate cycle,Sugar metabolism,T2,Glyoxylate cycle
+469,lefse_res_t3,Pwy129,3.51760386,Recovered-LS,3.12,0.00170449,glyoxylate cycle,Sugar metabolism,T3,Glyoxylate cycle
+593,lefse_res_t4,Pwy129,3.529330663,Adaptive Stability,3.1,0.014096399,glyoxylate cycle,Sugar metabolism,T4,Glyoxylate cycle
+189,lefse_res_t0_pre,Pwy188,3.580490216,Reduced Stability,3.12,0.003204979,homolactic fermentation,Sugar metabolism,T0-Pre,Homolactic fermentation
+498,lefse_res_t3,Pwy188,3.591189888,Recovered-LS,3.16,0.000480391,homolactic fermentation,Sugar metabolism,T3,Homolactic fermentation
+615,lefse_res_t4,Pwy188,3.596762575,Recovered-LS,3.07,0.001224598,homolactic fermentation,Sugar metabolism,T4,Homolactic fermentation
+77,lefse_res_t0_post,Pwy137,3.644980934,Recovered-LS,3.2,0.007380957,mixed acid fermentation,Sugar metabolism,T0-Post,Mixed acid fermentation
+475,lefse_res_t3,Pwy137,3.471910949,Low Stability (LS),3.03,0.008875667,mixed acid fermentation,Sugar metabolism,T3,Mixed acid fermentation
+503,lefse_res_t3,Pwy204,4.134359479,High Stability (HS),3.77,0.009927437,"myo-, chiro- and scyllo-inositol degradation",Sugar metabolism,T3,"Myo-, chiro- and scyllo-inositol degradation"
+618,lefse_res_t4,Pwy204,4.090392354,High Stability (HS),3.71,0.025032936,"myo-, chiro- and scyllo-inositol degradation",Sugar metabolism,T4,"Myo-, chiro- and scyllo-inositol degradation"
+184,lefse_res_t0_pre,Pwy164,3.483993073,Reduced Stability,3.11,0.004570354,O-antigen building blocks biosynthesis (E. coli),Sugar metabolism,T0-Pre,O-antigen building blocks biosynthesis 
+491,lefse_res_t3,Pwy164,3.452922038,Recovered-LS,3.03,0.034441681,O-antigen building blocks biosynthesis (E. coli),Sugar metabolism,T3,O-antigen building blocks biosynthesis 
+65,lefse_res_t0_post,Pwy123,3.698279779,Recovered-LS,3.23,0.008233705,partial TCA cycle (obligate autotrophs),Sugar metabolism,T0-Post,Partial TCA cycle 
+162,lefse_res_t0_pre,Pwy123,3.595022267,Adaptive Stability,3.16,0.000772248,partial TCA cycle (obligate autotrophs),Sugar metabolism,T0-Pre,Partial TCA cycle 
+255,lefse_res_t1,Pwy123,3.649104687,Reduced Stability,3.13,0.006345437,partial TCA cycle (obligate autotrophs),Sugar metabolism,T1,Partial TCA cycle 
+349,lefse_res_t2,Pwy123,3.643642112,Recovered-LS,3.19,0.029597125,partial TCA cycle (obligate autotrophs),Sugar metabolism,T2,Partial TCA cycle 
+464,lefse_res_t3,Pwy123,3.567474616,Adaptive Stability,3.15,0.000684574,partial TCA cycle (obligate autotrophs),Sugar metabolism,T3,Partial TCA cycle 
+589,lefse_res_t4,Pwy123,3.656134755,Recovered-LS,3.21,0.001164555,partial TCA cycle (obligate autotrophs),Sugar metabolism,T4,Partial TCA cycle 
+176,lefse_res_t0_pre,Pwy141,3.722232629,Adaptive Stability,3.24,0.000896498,pyruvate fermentation to acetate and (S)-lactate I,Sugar metabolism,T0-Pre,Pyruvate fermentation to acetate and -lactate I
+266,lefse_res_t1,Pwy141,3.661379111,Adaptive Stability,3.07,0.018868588,pyruvate fermentation to acetate and (S)-lactate I,Sugar metabolism,T1,Pyruvate fermentation to acetate and -lactate I
+363,lefse_res_t2,Pwy141,3.735634699,Recovered-LS,3.22,0.004710145,pyruvate fermentation to acetate and (S)-lactate I,Sugar metabolism,T2,Pyruvate fermentation to acetate and -lactate I
+479,lefse_res_t3,Pwy141,3.691214444,Adaptive Stability,3.23,0.000113871,pyruvate fermentation to acetate and (S)-lactate I,Sugar metabolism,T3,Pyruvate fermentation to acetate and -lactate I
+601,lefse_res_t4,Pwy141,3.668589698,Recovered-LS,3.1,0.011066081,pyruvate fermentation to acetate and (S)-lactate I,Sugar metabolism,T4,Pyruvate fermentation to acetate and -lactate I
+177,lefse_res_t0_pre,Pwy142,3.721919913,Adaptive Stability,3.23,0.00120588,pyruvate fermentation to acetate and lactate II,Sugar metabolism,T0-Pre,Pyruvate fermentation to acetate and lactate II
+267,lefse_res_t1,Pwy142,3.661379111,Adaptive Stability,3.07,0.025455343,pyruvate fermentation to acetate and lactate II,Sugar metabolism,T1,Pyruvate fermentation to acetate and lactate II
+364,lefse_res_t2,Pwy142,3.735634699,Recovered-LS,3.22,0.004916762,pyruvate fermentation to acetate and lactate II,Sugar metabolism,T2,Pyruvate fermentation to acetate and lactate II
+480,lefse_res_t3,Pwy142,3.691214444,Adaptive Stability,3.22,0.00013967,pyruvate fermentation to acetate and lactate II,Sugar metabolism,T3,Pyruvate fermentation to acetate and lactate II
+602,lefse_res_t4,Pwy142,3.668589698,Recovered-LS,3.09,0.012899421,pyruvate fermentation to acetate and lactate II,Sugar metabolism,T4,Pyruvate fermentation to acetate and lactate II
+145,lefse_res_t0_pre,Pwy77,3.942599998,Adaptive Stability,3.35,0.001000071,pyruvate fermentation to isobutanol (engineered),Sugar metabolism,T0-Pre,Pyruvate fermentation to isobutanol 
+247,lefse_res_t1,Pwy77,3.986480698,Reduced Stability,3.23,0.021599405,pyruvate fermentation to isobutanol (engineered),Sugar metabolism,T1,Pyruvate fermentation to isobutanol 
+337,lefse_res_t2,Pwy77,3.955826866,Adaptive Stability,3.29,0.032371127,pyruvate fermentation to isobutanol (engineered),Sugar metabolism,T2,Pyruvate fermentation to isobutanol 
+447,lefse_res_t3,Pwy77,3.95993252,Reduced Stability,3.29,0.005392304,pyruvate fermentation to isobutanol (engineered),Sugar metabolism,T3,Pyruvate fermentation to isobutanol 
+570,lefse_res_t4,Pwy77,3.957846827,Adaptive Stability,3.3,0.003346452,pyruvate fermentation to isobutanol (engineered),Sugar metabolism,T4,Pyruvate fermentation to isobutanol 
+14,lefse_res_t0_post,Pwy17,4.162431359,Low Stability (LS),3.71,0.004995828,sucrose biosynthesis II,Sugar metabolism,T0-Post,Sucrose biosynthesis II
+110,lefse_res_t0_pre,Pwy17,4.057573668,High Stability (HS),3.48,0.038498915,sucrose biosynthesis II,Sugar metabolism,T0-Pre,Sucrose biosynthesis II
+214,lefse_res_t1,Pwy17,4.22235816,High Stability (HS),3.79,9.92E-05,sucrose biosynthesis II,Sugar metabolism,T1,Sucrose biosynthesis II
+298,lefse_res_t2,Pwy17,4.221150677,High Stability (HS),3.77,0.000651178,sucrose biosynthesis II,Sugar metabolism,T2,Sucrose biosynthesis II
+402,lefse_res_t3,Pwy17,4.102221082,High Stability (HS),3.65,1.50E-05,sucrose biosynthesis II,Sugar metabolism,T3,Sucrose biosynthesis II
+526,lefse_res_t4,Pwy17,4.093398874,High Stability (HS),3.63,3.03E-05,sucrose biosynthesis II,Sugar metabolism,T4,Sucrose biosynthesis II
+97,lefse_res_t0_post,Pwy194,3.40257423,Recovered-LS,3.13,0.022961398,superpathway of glyoxylate bypass and TCA,Sugar metabolism,T0-Post,Glyoxylate bypass and TCA
+500,lefse_res_t3,Pwy194,3.425592475,Recovered-LS,3.05,0.001139793,superpathway of glyoxylate bypass and TCA,Sugar metabolism,T3,Glyoxylate bypass and TCA
+617,lefse_res_t4,Pwy194,3.385149676,Recovered-LS,3.01,0.008036128,superpathway of glyoxylate bypass and TCA,Sugar metabolism,T4,Glyoxylate bypass and TCA
+98,lefse_res_t0_post,Pwy195,3.264841262,Recovered-LS,3.06,0.00247883,superpathway of glyoxylate cycle and fatty acid degradation,Sugar metabolism,T0-Post,Glyoxylate cycle and fatty acid degradation
+60,lefse_res_t0_post,Pwy117,3.781819638,Recovered-LS,3.31,0.0081795,TCA cycle I (prokaryotic),Sugar metabolism,T0-Post,TCA cycle I 
+254,lefse_res_t1,Pwy119,3.673993426,Low Stability (LS),3.08,0.026130939,TCA cycle IV (2-oxoglutarate decarboxylase),Sugar metabolism,T1,TCA cycle IV 
+33,lefse_res_t0_post,Pwy42,4.022989507,High Stability (HS),3.43,0.007823554,peptidoglycan biosynthesis I (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Peptidoglycan biosynthesis I 
+246,lefse_res_t1,Pwy75,4.143792796,High Stability (HS),3.49,0.046705837,inosine-5'-phosphate biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Inosine-5'-phosphate biosynthesis I
+336,lefse_res_t2,Pwy75,4.048789977,High Stability (HS),3.38,0.001841687,inosine-5'-phosphate biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Inosine-5'-phosphate biosynthesis I
+445,lefse_res_t3,Pwy75,4.005798269,High Stability (HS),3.19,0.001629674,inosine-5'-phosphate biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Inosine-5'-phosphate biosynthesis I
+569,lefse_res_t4,Pwy75,4.007961731,High Stability (HS),3.07,0.0186965,inosine-5'-phosphate biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Inosine-5'-phosphate biosynthesis I
+151,lefse_res_t0_pre,Pwy92,3.579948927,Adaptive Stability,3.03,0.033319723,4-amino-2-methyl-5-diphosphomethylpyrimidine biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,4-amino-2-methyl-5-diphosphomethylpyrimidine biosynthesis II
+575,lefse_res_t4,Pwy92,3.566943123,Low Stability (LS),3.01,0.013758662,4-amino-2-methyl-5-diphosphomethylpyrimidine biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,4-amino-2-methyl-5-diphosphomethylpyrimidine biosynthesis II
+103,lefse_res_t0_pre,Pwy8,4.12085506,High Stability (HS),3.33,0.040676326,5-aminoimidazole ribonucleotide biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,5-aminoimidazole ribonucleotide biosynthesis I
+207,lefse_res_t1,Pwy8,4.174856086,High Stability (HS),3.53,0.000892759,5-aminoimidazole ribonucleotide biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,5-aminoimidazole ribonucleotide biosynthesis I
+289,lefse_res_t2,Pwy8,4.255656006,High Stability (HS),3.55,0.002009833,5-aminoimidazole ribonucleotide biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,5-aminoimidazole ribonucleotide biosynthesis I
+393,lefse_res_t3,Pwy8,4.168100687,High Stability (HS),3.48,7.29E-05,5-aminoimidazole ribonucleotide biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,5-aminoimidazole ribonucleotide biosynthesis I
+517,lefse_res_t4,Pwy8,4.25514474,Reduced Stability,3.51,0.000846562,5-aminoimidazole ribonucleotide biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,5-aminoimidazole ribonucleotide biosynthesis I
+7,lefse_res_t0_post,Pwy10,4.596119985,High Stability (HS),4.04,0.001963128,5-aminoimidazole ribonucleotide biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,5-aminoimidazole ribonucleotide biosynthesis II
+104,lefse_res_t0_pre,Pwy10,4.120597756,High Stability (HS),3.28,0.044081673,5-aminoimidazole ribonucleotide biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,5-aminoimidazole ribonucleotide biosynthesis II
+208,lefse_res_t1,Pwy10,4.168895282,High Stability (HS),3.52,0.000622941,5-aminoimidazole ribonucleotide biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,5-aminoimidazole ribonucleotide biosynthesis II
+291,lefse_res_t2,Pwy10,4.27778869,High Stability (HS),3.57,0.001342304,5-aminoimidazole ribonucleotide biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,5-aminoimidazole ribonucleotide biosynthesis II
+395,lefse_res_t3,Pwy10,4.168037916,High Stability (HS),3.45,0.000140002,5-aminoimidazole ribonucleotide biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,5-aminoimidazole ribonucleotide biosynthesis II
+519,lefse_res_t4,Pwy10,4.266655479,Reduced Stability,3.54,0.001379855,5-aminoimidazole ribonucleotide biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,5-aminoimidazole ribonucleotide biosynthesis II
+6,lefse_res_t0_post,Pwy7,4.214504173,Low Stability (LS),3.59,0.000729004,6-hydroxymethyl-dihydropterin diphosphate biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,6-hydroxymethyl-dihydropterin diphosphate biosynthesis I
+102,lefse_res_t0_pre,Pwy7,5.010360056,High Stability (HS),4.58,0.001640533,6-hydroxymethyl-dihydropterin diphosphate biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,6-hydroxymethyl-dihydropterin diphosphate biosynthesis I
+206,lefse_res_t1,Pwy7,4.206514618,High Stability (HS),3.65,0.000496201,6-hydroxymethyl-dihydropterin diphosphate biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,6-hydroxymethyl-dihydropterin diphosphate biosynthesis I
+288,lefse_res_t2,Pwy7,4.207757809,High Stability (HS),3.61,0.000445207,6-hydroxymethyl-dihydropterin diphosphate biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,6-hydroxymethyl-dihydropterin diphosphate biosynthesis I
+392,lefse_res_t3,Pwy7,4.132358348,High Stability (HS),3.61,1.55E-05,6-hydroxymethyl-dihydropterin diphosphate biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,6-hydroxymethyl-dihydropterin diphosphate biosynthesis I
+516,lefse_res_t4,Pwy7,4.137216303,High Stability (HS),3.61,3.26E-06,6-hydroxymethyl-dihydropterin diphosphate biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,6-hydroxymethyl-dihydropterin diphosphate biosynthesis I
+49,lefse_res_t0_post,Pwy84,3.674606074,Reduced Stability,3.18,0.031761875,8-amino-7-oxononanoate biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,8-amino-7-oxononanoate biosynthesis I
+451,lefse_res_t3,Pwy84,3.568102801,Recovered-HS,3.01,0.034623336,8-amino-7-oxononanoate biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,8-amino-7-oxononanoate biosynthesis I
+19,lefse_res_t0_post,Pwy26,4.685156092,High Stability (HS),4.17,0.001742134,adenine and adenosine salvage III,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Adenine and adenosine salvage III
+304,lefse_res_t2,Pwy26,4.22432091,Recovered-HS,3.74,0.008473177,adenine and adenosine salvage III,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Adenine and adenosine salvage III
+409,lefse_res_t3,Pwy26,4.095756273,High Stability (HS),3.33,0.001057934,adenine and adenosine salvage III,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Adenine and adenosine salvage III
+533,lefse_res_t4,Pwy26,4.274834606,Reduced Stability,3.59,0.001456989,adenine and adenosine salvage III,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Adenine and adenosine salvage III
+11,lefse_res_t0_post,Pwy14,4.231795465,Recovered-HS,3.59,0.046351319,adenosine deoxyribonucleotides de novo biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Adenosine deoxyribonucleotides de novo biosynthesis II
+295,lefse_res_t2,Pwy14,4.385374948,Reduced Stability,3.91,0.038032728,adenosine deoxyribonucleotides de novo biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Adenosine deoxyribonucleotides de novo biosynthesis II
+399,lefse_res_t3,Pwy14,4.263139217,High Stability (HS),3.6,0.000631283,adenosine deoxyribonucleotides de novo biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Adenosine deoxyribonucleotides de novo biosynthesis II
+523,lefse_res_t4,Pwy14,4.237123739,High Stability (HS),3.44,0.016793437,adenosine deoxyribonucleotides de novo biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Adenosine deoxyribonucleotides de novo biosynthesis II
+156,lefse_res_t0_pre,Pwy103,3.795111022,Recovered-LS,3.44,0.002758095,aerobic respiration I (cytochrome c),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Aerobic respiration I 
+343,lefse_res_t2,Pwy103,3.544990845,Recovered-LS,3.16,0.049882368,aerobic respiration I (cytochrome c),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Aerobic respiration I 
+457,lefse_res_t3,Pwy103,3.794264785,Reduced Stability,3.34,0.002620443,aerobic respiration I (cytochrome c),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Aerobic respiration I 
+582,lefse_res_t4,Pwy103,3.454675189,Adaptive Stability,3.16,0.020048786,aerobic respiration I (cytochrome c),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Aerobic respiration I 
+84,lefse_res_t0_post,Pwy150,3.483219654,Reduced Stability,3.08,0.00294099,anhydromuropeptides recycling I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Anhydromuropeptides recycling I
+80,lefse_res_t0_post,Pwy140,3.705288912,Recovered-LS,3.28,0.002040266,assimilatory sulfate reduction I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Assimilatory sulfate reduction I
+175,lefse_res_t0_pre,Pwy140,3.576868547,Reduced Stability,3.17,0.002194294,assimilatory sulfate reduction I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Assimilatory sulfate reduction I
+265,lefse_res_t1,Pwy140,3.60238546,Reduced Stability,3.09,0.003929248,assimilatory sulfate reduction I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Assimilatory sulfate reduction I
+362,lefse_res_t2,Pwy140,3.610501462,Recovered-LS,3.2,0.00725849,assimilatory sulfate reduction I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Assimilatory sulfate reduction I
+478,lefse_res_t3,Pwy140,3.614353466,Recovered-LS,3.18,5.88E-05,assimilatory sulfate reduction I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Assimilatory sulfate reduction I
+600,lefse_res_t4,Pwy140,3.632605736,Recovered-LS,3.17,0.002480336,assimilatory sulfate reduction I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Assimilatory sulfate reduction I
+196,lefse_res_t0_pre,Pwy224,3.521012721,Reduced Stability,3.13,0.002082202,assimilatory sulfate reduction IV,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Assimilatory sulfate reduction IV
+379,lefse_res_t2,Pwy224,3.570364861,Recovered-LS,3.22,0.002345112,assimilatory sulfate reduction IV,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Assimilatory sulfate reduction IV
+508,lefse_res_t3,Pwy224,3.485663861,Recovered-LS,3.07,0.007703002,assimilatory sulfate reduction IV,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Assimilatory sulfate reduction IV
+622,lefse_res_t4,Pwy224,3.580530339,Recovered-LS,3.15,0.002531931,assimilatory sulfate reduction IV,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Assimilatory sulfate reduction IV
+62,lefse_res_t0_post,Pwy120,3.668818918,Reduced Stability,3.17,0.026513251,biotin biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Biotin biosynthesis I
+462,lefse_res_t3,Pwy120,3.55523925,Recovered-HS,3.02,0.022409556,biotin biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Biotin biosynthesis I
+587,lefse_res_t4,Pwy120,3.519103091,Adaptive Stability,3.06,0.044647713,biotin biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Biotin biosynthesis I
+183,lefse_res_t0_pre,Pwy158,3.577175125,Low Stability (LS),3.11,0.009923331,biotin biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Biotin biosynthesis II
+273,lefse_res_t1,Pwy158,3.669727904,High Stability (HS),3.17,0.005420914,biotin biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Biotin biosynthesis II
+608,lefse_res_t4,Pwy158,3.641247585,High Stability (HS),3.18,0.001365258,biotin biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Biotin biosynthesis II
+199,lefse_res_t0_pre,Pwy245,3.382710963,Adaptive Stability,3.03,0.002815379,"C4 photosynthetic carbon assimilation cycle, NAD-ME type","Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,"C4 photosynthetic carbon assimilation cycle, NAD-ME type"
+382,lefse_res_t2,Pwy245,3.306123249,Adaptive Stability,3.02,0.002693358,"C4 photosynthetic carbon assimilation cycle, NAD-ME type","Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,"C4 photosynthetic carbon assimilation cycle, NAD-ME type"
+92,lefse_res_t0_post,Pwy165,3.517998334,Adaptive Stability,3.05,0.038882987,"C4 photosynthetic carbon assimilation cycle, NADP-ME type","Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,"C4 photosynthetic carbon assimilation cycle, NADP-ME type"
+99,lefse_res_t0_post,Pwy205,3.468510942,Reduced Stability,3.09,0.014078478,"C4 photosynthetic carbon assimilation cycle, PEPCK type","Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,"C4 photosynthetic carbon assimilation cycle, PEPCK type"
+191,lefse_res_t0_pre,Pwy205,3.414886735,Recovered-LS,3.04,0.002128463,"C4 photosynthetic carbon assimilation cycle, PEPCK type","Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,"C4 photosynthetic carbon assimilation cycle, PEPCK type"
+375,lefse_res_t2,Pwy205,3.36850327,Adaptive Stability,3.03,0.007964485,"C4 photosynthetic carbon assimilation cycle, PEPCK type","Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,"C4 photosynthetic carbon assimilation cycle, PEPCK type"
+504,lefse_res_t3,Pwy205,3.438553681,Recovered-LS,3.07,0.000685188,"C4 photosynthetic carbon assimilation cycle, PEPCK type","Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,"C4 photosynthetic carbon assimilation cycle, PEPCK type"
+619,lefse_res_t4,Pwy205,3.522497039,Recovered-LS,3.12,0.000837612,"C4 photosynthetic carbon assimilation cycle, PEPCK type","Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,"C4 photosynthetic carbon assimilation cycle, PEPCK type"
+369,lefse_res_t2,Pwy155,3.545810474,Recovered-HS,3.08,0.00778967,chitin deacetylation,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Chitin deacetylation
+8,lefse_res_t0_post,Pwy11,4.089248247,High Stability (HS),3.48,0.008842713,coenzyme A biosynthesis I (prokaryotic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Coenzyme A biosynthesis I 
+105,lefse_res_t0_pre,Pwy11,4.024265791,High Stability (HS),3.25,0.036976706,coenzyme A biosynthesis I (prokaryotic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Coenzyme A biosynthesis I 
+209,lefse_res_t1,Pwy11,4.104645758,High Stability (HS),3.49,0.000902733,coenzyme A biosynthesis I (prokaryotic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Coenzyme A biosynthesis I 
+292,lefse_res_t2,Pwy11,4.166216432,High Stability (HS),3.44,0.002256829,coenzyme A biosynthesis I (prokaryotic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Coenzyme A biosynthesis I 
+396,lefse_res_t3,Pwy11,4.089399066,High Stability (HS),3.49,8.32E-06,coenzyme A biosynthesis I (prokaryotic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Coenzyme A biosynthesis I 
+520,lefse_res_t4,Pwy11,4.076927418,High Stability (HS),3.44,4.61E-05,coenzyme A biosynthesis I (prokaryotic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Coenzyme A biosynthesis I 
+13,lefse_res_t0_post,Pwy16,4.054097395,High Stability (HS),3.45,0.004893601,coenzyme A biosynthesis II (eukaryotic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Coenzyme A biosynthesis II 
+109,lefse_res_t0_pre,Pwy16,4.023339922,High Stability (HS),3.26,0.035775423,coenzyme A biosynthesis II (eukaryotic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Coenzyme A biosynthesis II 
+213,lefse_res_t1,Pwy16,4.001733517,High Stability (HS),3.36,0.001839102,coenzyme A biosynthesis II (eukaryotic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Coenzyme A biosynthesis II 
+297,lefse_res_t2,Pwy16,4.14539596,High Stability (HS),3.56,0.000299904,coenzyme A biosynthesis II (eukaryotic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Coenzyme A biosynthesis II 
+401,lefse_res_t3,Pwy16,4.085636186,High Stability (HS),3.51,5.79E-06,coenzyme A biosynthesis II (eukaryotic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Coenzyme A biosynthesis II 
+525,lefse_res_t4,Pwy16,4.072595991,High Stability (HS),3.44,2.12E-05,coenzyme A biosynthesis II (eukaryotic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Coenzyme A biosynthesis II 
+94,lefse_res_t0_post,Pwy172,3.523273922,Reduced Stability,3.06,0.012699157,cytosolic NADPH production (yeast),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Cytosolic NADPH production 
+2,lefse_res_t0_post,Pwy2,4.236387604,Low Stability (LS),3.52,0.033992095,folate transformations II (plants),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Folate transformations II 
+202,lefse_res_t1,Pwy2,4.013291692,High Stability (HS),3.26,0.009206553,folate transformations II (plants),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Folate transformations II 
+283,lefse_res_t2,Pwy2,4.169747407,High Stability (HS),3.43,0.002206188,folate transformations II (plants),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Folate transformations II 
+387,lefse_res_t3,Pwy2,4.098249716,High Stability (HS),3.32,0.002242593,folate transformations II (plants),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Folate transformations II 
+511,lefse_res_t4,Pwy2,4.087786563,High Stability (HS),3.3,0.003879967,folate transformations II (plants),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Folate transformations II 
+74,lefse_res_t0_post,Pwy133,3.808002594,Reduced Stability,3.32,0.000891797,folate transformations III (E. coli),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Folate transformations III 
+171,lefse_res_t0_pre,Pwy133,3.724489275,Reduced Stability,3.27,0.003474749,folate transformations III (E. coli),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Folate transformations III 
+262,lefse_res_t1,Pwy133,3.741388825,Reduced Stability,3.19,0.009577775,folate transformations III (E. coli),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Folate transformations III 
+357,lefse_res_t2,Pwy133,3.762478115,Recovered-LS,3.31,0.004573306,folate transformations III (E. coli),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Folate transformations III 
+473,lefse_res_t3,Pwy133,3.737519895,Recovered-LS,3.27,0.001991842,folate transformations III (E. coli),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Folate transformations III 
+597,lefse_res_t4,Pwy133,3.810630153,Recovered-LS,3.31,0.000684993,folate transformations III (E. coli),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Folate transformations III 
+4,lefse_res_t0_post,Pwy4,4.317405084,Low Stability (LS),3.64,0.001798767,guanosine ribonucleotides de novo biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Guanosine ribonucleotides de novo biosynthesis
+204,lefse_res_t1,Pwy4,4.270699842,High Stability (HS),3.63,0.001870554,guanosine ribonucleotides de novo biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Guanosine ribonucleotides de novo biosynthesis
+285,lefse_res_t2,Pwy4,4.318903047,Recovered-HS,3.76,0.014487371,guanosine ribonucleotides de novo biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Guanosine ribonucleotides de novo biosynthesis
+389,lefse_res_t3,Pwy4,4.225523878,High Stability (HS),3.51,0.000247799,guanosine ribonucleotides de novo biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Guanosine ribonucleotides de novo biosynthesis
+513,lefse_res_t4,Pwy4,4.193800328,High Stability (HS),3.4,0.003249322,guanosine ribonucleotides de novo biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Guanosine ribonucleotides de novo biosynthesis
+5,lefse_res_t0_post,Pwy5,4.083612744,High Stability (HS),3.54,0.001803541,heme b biosynthesis I (aerobic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Heme b biosynthesis I 
+101,lefse_res_t0_pre,Pwy5,4.687206833,High Stability (HS),4.29,0.001841619,heme b biosynthesis I (aerobic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Heme b biosynthesis I 
+205,lefse_res_t1,Pwy5,3.99618065,High Stability (HS),3.34,0.004142659,heme b biosynthesis I (aerobic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Heme b biosynthesis I 
+286,lefse_res_t2,Pwy5,4.155562975,High Stability (HS),3.58,9.53E-05,heme b biosynthesis I (aerobic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Heme b biosynthesis I 
+390,lefse_res_t3,Pwy5,4.074949328,High Stability (HS),3.48,2.15E-05,heme b biosynthesis I (aerobic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Heme b biosynthesis I 
+514,lefse_res_t4,Pwy5,4.141886646,Reduced Stability,3.48,0.000402106,heme b biosynthesis I (aerobic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Heme b biosynthesis I 
+48,lefse_res_t0_post,Pwy83,3.682248457,Reduced Stability,3.31,0.00082385,heme b biosynthesis II (oxygen-independent),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Heme b biosynthesis II 
+150,lefse_res_t0_pre,Pwy83,3.499495417,Reduced Stability,3.2,0.001802297,heme b biosynthesis II (oxygen-independent),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Heme b biosynthesis II 
+248,lefse_res_t1,Pwy83,3.598785326,Reduced Stability,3.15,0.025050422,heme b biosynthesis II (oxygen-independent),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Heme b biosynthesis II 
+339,lefse_res_t2,Pwy83,3.473719479,Reduced Stability,3.1,0.016216744,heme b biosynthesis II (oxygen-independent),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Heme b biosynthesis II 
+450,lefse_res_t3,Pwy83,3.532222735,Reduced Stability,3.16,0.000770989,heme b biosynthesis II (oxygen-independent),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Heme b biosynthesis II 
+574,lefse_res_t4,Pwy83,3.513557331,Reduced Stability,3.14,0.00512525,heme b biosynthesis II (oxygen-independent),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Heme b biosynthesis II 
+69,lefse_res_t0_post,Pwy127,3.596184752,Reduced Stability,3.18,0.005216489,heme b biosynthesis V (aerobic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Heme b biosynthesis V 
+166,lefse_res_t0_pre,Pwy127,3.50386823,Reduced Stability,3.13,0.00666692,heme b biosynthesis V (aerobic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Heme b biosynthesis V 
+353,lefse_res_t2,Pwy127,3.401616857,Recovered-HS,3.13,0.007153867,heme b biosynthesis V (aerobic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Heme b biosynthesis V 
+468,lefse_res_t3,Pwy127,3.567369342,Recovered-LS,3.19,0.001207229,heme b biosynthesis V (aerobic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Heme b biosynthesis V 
+592,lefse_res_t4,Pwy127,3.571554005,Recovered-LS,3.23,0.000357546,heme b biosynthesis V (aerobic),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Heme b biosynthesis V 
+43,lefse_res_t0_post,Pwy71,3.831526062,Adaptive Stability,3.38,0.004559789,inosine 5'-phosphate degradation,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Inosine 5'-phosphate degradation
+141,lefse_res_t0_pre,Pwy71,3.775226171,Reduced Stability,3.39,2.32E-05,inosine 5'-phosphate degradation,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Inosine 5'-phosphate degradation
+243,lefse_res_t1,Pwy71,3.880415747,Reduced Stability,3.29,0.001178445,inosine 5'-phosphate degradation,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Inosine 5'-phosphate degradation
+334,lefse_res_t2,Pwy71,3.728072141,Reduced Stability,3.3,0.002854905,inosine 5'-phosphate degradation,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Inosine 5'-phosphate degradation
+443,lefse_res_t3,Pwy71,3.83188695,Reduced Stability,3.41,0.000322296,inosine 5'-phosphate degradation,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Inosine 5'-phosphate degradation
+565,lefse_res_t4,Pwy71,3.737643425,Recovered-LS,3.22,0.002604663,inosine 5'-phosphate degradation,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Inosine 5'-phosphate degradation
+85,lefse_res_t0_post,Pwy151,3.47119666,Recovered-LS,3.14,0.000487075,lipid IVA biosynthesis (E. coli),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Lipid IVA biosynthesis 
+484,lefse_res_t3,Pwy151,3.548725329,Reduced Stability,3.16,0.006549036,lipid IVA biosynthesis (E. coli),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Lipid IVA biosynthesis 
+604,lefse_res_t4,Pwy151,3.376551908,Recovered-LS,3.02,0.006500768,lipid IVA biosynthesis (E. coli),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Lipid IVA biosynthesis 
+75,lefse_res_t0_post,Pwy134,3.505606687,Recovered-LS,3.13,0.004726623,mitochondrial NADPH production (yeast),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Mitochondrial NADPH production 
+1,lefse_res_t0_post,Pwy1,4.173655288,Recovered-HS,3.58,0.040800699,molybdopterin biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Molybdopterin biosynthesis
+201,lefse_res_t1,Pwy1,4.275935595,High Stability (HS),3.78,1.94E-05,molybdopterin biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Molybdopterin biosynthesis
+282,lefse_res_t2,Pwy1,4.256669541,High Stability (HS),3.7,0.001113939,molybdopterin biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Molybdopterin biosynthesis
+386,lefse_res_t3,Pwy1,4.212008119,High Stability (HS),3.65,2.41E-05,molybdopterin biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Molybdopterin biosynthesis
+510,lefse_res_t4,Pwy1,4.193470039,High Stability (HS),3.62,2.64E-05,molybdopterin biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Molybdopterin biosynthesis
+280,lefse_res_t1,Pwy258,3.282710911,Adaptive Stability,3.03,0.017088652,mycothiol biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Mycothiol biosynthesis
+384,lefse_res_t2,Pwy258,3.352325545,Adaptive Stability,3.06,0.016953082,mycothiol biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Mycothiol biosynthesis
+190,lefse_res_t0_pre,Pwy198,3.527679459,Reduced Stability,3.02,0.038869019,NAD de novo biosynthesis I (from aspartate),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,NAD de novo biosynthesis I 
+502,lefse_res_t3,Pwy198,3.52285682,Recovered-LS,3.04,0.003483835,NAD de novo biosynthesis I (from aspartate),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,NAD de novo biosynthesis I 
+126,lefse_res_t0_pre,Pwy42,3.973209441,High Stability (HS),3.16,0.028698755,peptidoglycan biosynthesis I (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Peptidoglycan biosynthesis I 
+229,lefse_res_t1,Pwy42,3.958406688,High Stability (HS),3.23,0.010033781,peptidoglycan biosynthesis I (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Peptidoglycan biosynthesis I 
+319,lefse_res_t2,Pwy42,4.116838491,High Stability (HS),3.53,0.000253868,peptidoglycan biosynthesis I (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Peptidoglycan biosynthesis I 
+423,lefse_res_t3,Pwy42,4.052870241,High Stability (HS),3.39,1.19E-05,peptidoglycan biosynthesis I (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Peptidoglycan biosynthesis I 
+547,lefse_res_t4,Pwy42,4.042931923,High Stability (HS),3.33,0.000373204,peptidoglycan biosynthesis I (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Peptidoglycan biosynthesis I 
+424,lefse_res_t3,Pwy43,3.936693573,High Stability (HS),3.08,0.007835043,peptidoglycan biosynthesis III (mycobacteria),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Peptidoglycan biosynthesis III 
+548,lefse_res_t4,Pwy43,3.944645648,High Stability (HS),3.03,0.010114055,peptidoglycan biosynthesis III (mycobacteria),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Peptidoglycan biosynthesis III 
+44,lefse_res_t0_post,Pwy74,3.97807595,Recovered-LS,3.53,0.000479826,peptidoglycan maturation (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Peptidoglycan maturation 
+144,lefse_res_t0_pre,Pwy74,3.999118421,Recovered-LS,3.65,5.29E-05,peptidoglycan maturation (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Peptidoglycan maturation 
+245,lefse_res_t1,Pwy74,3.830431513,Reduced Stability,3.38,0.001191598,peptidoglycan maturation (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Peptidoglycan maturation 
+335,lefse_res_t2,Pwy74,3.793921632,Recovered-LS,3.42,0.001070761,peptidoglycan maturation (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Peptidoglycan maturation 
+444,lefse_res_t3,Pwy74,3.922049896,Recovered-LS,3.56,0.000163271,peptidoglycan maturation (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Peptidoglycan maturation 
+568,lefse_res_t4,Pwy74,3.889674479,Recovered-LS,3.51,0.000287927,peptidoglycan maturation (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Peptidoglycan maturation 
+57,lefse_res_t0_post,Pwy111,3.906570415,Recovered-HS,3.43,0.011422431,phosphopantothenate biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Phosphopantothenate biosynthesis I
+159,lefse_res_t0_pre,Pwy111,3.726689019,Adaptive Stability,3.09,0.012626804,phosphopantothenate biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Phosphopantothenate biosynthesis I
+252,lefse_res_t1,Pwy111,3.741692198,Reduced Stability,3.14,0.003513265,phosphopantothenate biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Phosphopantothenate biosynthesis I
+346,lefse_res_t2,Pwy111,3.93851863,Reduced Stability,3.47,0.021323352,phosphopantothenate biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Phosphopantothenate biosynthesis I
+460,lefse_res_t3,Pwy111,3.780978031,Reduced Stability,3.17,0.000402446,phosphopantothenate biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Phosphopantothenate biosynthesis I
+81,lefse_res_t0_post,Pwy144,3.810514708,Adaptive Stability,3.33,0.014468011,preQ0 biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,PreQ0 biosynthesis
+178,lefse_res_t0_pre,Pwy144,3.54365261,Reduced Stability,3.14,0.002048697,preQ0 biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,PreQ0 biosynthesis
+268,lefse_res_t1,Pwy144,4.365588413,Recovered-LS,3.99,0.00296192,preQ0 biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,PreQ0 biosynthesis
+365,lefse_res_t2,Pwy144,3.511725837,Recovered-LS,3.08,0.019853437,preQ0 biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,PreQ0 biosynthesis
+481,lefse_res_t3,Pwy144,3.537034166,Reduced Stability,3.08,0.011119367,preQ0 biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,PreQ0 biosynthesis
+603,lefse_res_t4,Pwy144,3.612439743,Reduced Stability,3.18,0.000505798,preQ0 biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,PreQ0 biosynthesis
+17,lefse_res_t0_post,Pwy23,4.66157746,High Stability (HS),4.17,0.000123065,purine ribonucleosides degradation,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Purine ribonucleosides degradation
+113,lefse_res_t0_pre,Pwy23,4.161831123,Recovered-LS,3.65,0.041159867,purine ribonucleosides degradation,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Purine ribonucleosides degradation
+217,lefse_res_t1,Pwy23,3.970944251,High Stability (HS),3.39,0.013314335,purine ribonucleosides degradation,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Purine ribonucleosides degradation
+303,lefse_res_t2,Pwy23,4.148455693,High Stability (HS),3.54,0.00054633,purine ribonucleosides degradation,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Purine ribonucleosides degradation
+408,lefse_res_t3,Pwy23,4.066143943,High Stability (HS),3.53,3.01E-06,purine ribonucleosides degradation,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Purine ribonucleosides degradation
+532,lefse_res_t4,Pwy23,4.236250696,Reduced Stability,3.64,8.20E-05,purine ribonucleosides degradation,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Purine ribonucleosides degradation
+73,lefse_res_t0_post,Pwy132,3.608796927,Reduced Stability,3.23,0.00393169,pyridoxal 5'-phosphate biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Pyridoxal 5'-phosphate biosynthesis I
+170,lefse_res_t0_pre,Pwy132,3.454095603,Reduced Stability,3.13,0.001918837,pyridoxal 5'-phosphate biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Pyridoxal 5'-phosphate biosynthesis I
+472,lefse_res_t3,Pwy132,3.442115048,Recovered-LS,3.06,0.00370026,pyridoxal 5'-phosphate biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Pyridoxal 5'-phosphate biosynthesis I
+596,lefse_res_t4,Pwy132,3.49636535,Recovered-LS,3.12,0.001584388,pyridoxal 5'-phosphate biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Pyridoxal 5'-phosphate biosynthesis I
+3,lefse_res_t0_post,Pwy3,4.045661305,High Stability (HS),3.54,0.03246375,pyrimidine deoxyribonucleosides salvage,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Pyrimidine deoxyribonucleosides salvage
+203,lefse_res_t1,Pwy3,4.014058364,High Stability (HS),3.48,0.004957069,pyrimidine deoxyribonucleosides salvage,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Pyrimidine deoxyribonucleosides salvage
+284,lefse_res_t2,Pwy3,4.155429376,High Stability (HS),3.62,0.00050531,pyrimidine deoxyribonucleosides salvage,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Pyrimidine deoxyribonucleosides salvage
+388,lefse_res_t3,Pwy3,4.107584499,High Stability (HS),3.57,6.46E-05,pyrimidine deoxyribonucleosides salvage,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Pyrimidine deoxyribonucleosides salvage
+512,lefse_res_t4,Pwy3,4.094823494,High Stability (HS),3.52,0.001784611,pyrimidine deoxyribonucleosides salvage,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Pyrimidine deoxyribonucleosides salvage
+23,lefse_res_t0_post,Pwy30,4.152952971,Recovered-HS,3.58,0.014586373,pyrimidine deoxyribonucleotide phosphorylation,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Pyrimidine deoxyribonucleotide phosphorylation
+221,lefse_res_t1,Pwy30,4.065395452,High Stability (HS),3.45,0.019524443,pyrimidine deoxyribonucleotide phosphorylation,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Pyrimidine deoxyribonucleotide phosphorylation
+308,lefse_res_t2,Pwy30,4.335304208,Reduced Stability,3.84,0.010171337,pyrimidine deoxyribonucleotide phosphorylation,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Pyrimidine deoxyribonucleotide phosphorylation
+413,lefse_res_t3,Pwy30,4.165111838,High Stability (HS),3.56,0.00012913,pyrimidine deoxyribonucleotide phosphorylation,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Pyrimidine deoxyribonucleotide phosphorylation
+537,lefse_res_t4,Pwy30,4.149021326,High Stability (HS),3.55,2.07E-05,pyrimidine deoxyribonucleotide phosphorylation,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Pyrimidine deoxyribonucleotide phosphorylation
+147,lefse_res_t0_pre,Pwy79,3.78402495,Adaptive Stability,3.19,0.006800682,pyrimidine deoxyribonucleotides de novo biosynthesis IV,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Pyrimidine deoxyribonucleotides de novo biosynthesis IV
+72,lefse_res_t0_post,Pwy131,3.726447074,Recovered-LS,3.24,0.001318733,queuosine biosynthesis I (de novo),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Queuosine biosynthesis I 
+169,lefse_res_t0_pre,Pwy131,3.587682934,Reduced Stability,3.16,0.001820188,queuosine biosynthesis I (de novo),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Queuosine biosynthesis I 
+261,lefse_res_t1,Pwy131,3.64250641,Reduced Stability,3.15,0.000269461,queuosine biosynthesis I (de novo),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Queuosine biosynthesis I 
+356,lefse_res_t2,Pwy131,3.774611161,Recovered-LS,3.26,0.00474937,queuosine biosynthesis I (de novo),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Queuosine biosynthesis I 
+471,lefse_res_t3,Pwy131,3.788097116,Reduced Stability,3.35,0.000136722,queuosine biosynthesis I (de novo),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Queuosine biosynthesis I 
+595,lefse_res_t4,Pwy131,3.657860092,Recovered-LS,3.21,0.000677694,queuosine biosynthesis I (de novo),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Queuosine biosynthesis I 
+27,lefse_res_t0_post,Pwy35,4.169436848,High Stability (HS),3.72,0.005124399,S-adenosyl-L-methionine salvage I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,S-adenosyl-L-methionine salvage I
+120,lefse_res_t0_pre,Pwy35,4.091846175,High Stability (HS),3.51,0.024675675,S-adenosyl-L-methionine salvage I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,S-adenosyl-L-methionine salvage I
+223,lefse_res_t1,Pwy35,4.180807463,High Stability (HS),3.67,0.000941678,S-adenosyl-L-methionine salvage I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,S-adenosyl-L-methionine salvage I
+313,lefse_res_t2,Pwy35,4.216456503,High Stability (HS),3.73,0.000316065,S-adenosyl-L-methionine salvage I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,S-adenosyl-L-methionine salvage I
+417,lefse_res_t3,Pwy35,4.162821829,High Stability (HS),3.67,3.30E-05,S-adenosyl-L-methionine salvage I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,S-adenosyl-L-methionine salvage I
+541,lefse_res_t4,Pwy35,4.135584215,High Stability (HS),3.61,0.000379908,S-adenosyl-L-methionine salvage I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,S-adenosyl-L-methionine salvage I
+300,lefse_res_t2,Pwy19,4.261086689,High Stability (HS),3.55,0.000544029,superpathway of adenosine nucleotides de novo biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Adenosine nucleotides de novo biosynthesis I
+404,lefse_res_t3,Pwy19,4.216473895,High Stability (HS),3.54,1.31E-05,superpathway of adenosine nucleotides de novo biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Adenosine nucleotides de novo biosynthesis I
+528,lefse_res_t4,Pwy19,4.20262932,High Stability (HS),3.42,0.000387173,superpathway of adenosine nucleotides de novo biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Adenosine nucleotides de novo biosynthesis I
+301,lefse_res_t2,Pwy20,4.232519568,High Stability (HS),3.5,0.000685135,superpathway of adenosine nucleotides de novo biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Adenosine nucleotides de novo biosynthesis II
+405,lefse_res_t3,Pwy20,4.210370018,High Stability (HS),3.54,1.86E-05,superpathway of adenosine nucleotides de novo biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Adenosine nucleotides de novo biosynthesis II
+529,lefse_res_t4,Pwy20,4.195051078,High Stability (HS),3.41,0.000933704,superpathway of adenosine nucleotides de novo biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Adenosine nucleotides de novo biosynthesis II
+55,lefse_res_t0_post,Pwy101,3.811466199,Adaptive Stability,3.28,0.005351678,superpathway of coenzyme A biosynthesis I (bacteria),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Coenzyme A biosynthesis I 
+154,lefse_res_t0_pre,Pwy101,3.755873496,Adaptive Stability,3.04,0.027674152,superpathway of coenzyme A biosynthesis I (bacteria),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Coenzyme A biosynthesis I 
+250,lefse_res_t1,Pwy101,3.783107213,Reduced Stability,3.1,0.013645306,superpathway of coenzyme A biosynthesis I (bacteria),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Coenzyme A biosynthesis I 
+455,lefse_res_t3,Pwy101,3.784730167,Adaptive Stability,3.05,0.004049482,superpathway of coenzyme A biosynthesis I (bacteria),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Coenzyme A biosynthesis I 
+9,lefse_res_t0_post,Pwy12,4.051180872,High Stability (HS),3.41,0.011146662,superpathway of coenzyme A biosynthesis III (mammals),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Coenzyme A biosynthesis III 
+106,lefse_res_t0_pre,Pwy12,4.026746589,High Stability (HS),3.25,0.037856823,superpathway of coenzyme A biosynthesis III (mammals),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Coenzyme A biosynthesis III 
+210,lefse_res_t1,Pwy12,4.007611981,High Stability (HS),3.35,0.002176186,superpathway of coenzyme A biosynthesis III (mammals),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Coenzyme A biosynthesis III 
+293,lefse_res_t2,Pwy12,4.155915835,High Stability (HS),3.56,0.000377883,superpathway of coenzyme A biosynthesis III (mammals),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Coenzyme A biosynthesis III 
+397,lefse_res_t3,Pwy12,4.089841024,High Stability (HS),3.49,8.26E-06,superpathway of coenzyme A biosynthesis III (mammals),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Coenzyme A biosynthesis III 
+521,lefse_res_t4,Pwy12,4.08015365,High Stability (HS),3.43,1.82E-05,superpathway of coenzyme A biosynthesis III (mammals),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Coenzyme A biosynthesis III 
+287,lefse_res_t2,Pwy6,4.320150761,Reduced Stability,3.8,0.00920958,superpathway of guanosine nucleotides de novo biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Guanosine nucleotides de novo biosynthesis I
+391,lefse_res_t3,Pwy6,4.242704238,High Stability (HS),3.57,5.09E-05,superpathway of guanosine nucleotides de novo biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Guanosine nucleotides de novo biosynthesis I
+515,lefse_res_t4,Pwy6,4.217915454,High Stability (HS),3.41,0.00485792,superpathway of guanosine nucleotides de novo biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Guanosine nucleotides de novo biosynthesis I
+290,lefse_res_t2,Pwy9,4.195602133,High Stability (HS),3.44,0.00364057,superpathway of guanosine nucleotides de novo biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Guanosine nucleotides de novo biosynthesis II
+394,lefse_res_t3,Pwy9,4.211499982,High Stability (HS),3.56,6.66E-06,superpathway of guanosine nucleotides de novo biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Guanosine nucleotides de novo biosynthesis II
+518,lefse_res_t4,Pwy9,4.19769982,High Stability (HS),3.42,0.001419,superpathway of guanosine nucleotides de novo biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Guanosine nucleotides de novo biosynthesis II
+240,lefse_res_t1,Pwy68,3.781717406,Low Stability (LS),3.09,0.047928017,superpathway of heme b biosynthesis from glutamate,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Heme b biosynthesis from glutamate
+374,lefse_res_t2,Pwy189,3.380221877,Adaptive Stability,3.03,0.016076639,superpathway of heme b biosynthesis from glycine,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Heme b biosynthesis from glycine
+499,lefse_res_t3,Pwy189,3.556929302,Recovered-LS,3.15,0.000226637,superpathway of heme b biosynthesis from glycine,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Heme b biosynthesis from glycine
+616,lefse_res_t4,Pwy189,3.530160189,Adaptive Stability,3.08,0.000495087,superpathway of heme b biosynthesis from glycine,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Heme b biosynthesis from glycine
+281,lefse_res_t1,Pwy261,3.306508822,Adaptive Stability,3.05,0.048473351,superpathway of L-cysteine biosynthesis (fungi),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,L-cysteine biosynthesis 
+385,lefse_res_t2,Pwy261,3.343260792,Adaptive Stability,3.02,0.002609628,superpathway of L-cysteine biosynthesis (fungi),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,L-cysteine biosynthesis 
+490,lefse_res_t3,Pwy163,3.49757705,Reduced Stability,3.08,0.003335117,superpathway of L-homoserine and L-methionine biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,L-homoserine and L-methionine biosynthesis
+195,lefse_res_t0_pre,Pwy221,3.375567087,Adaptive Stability,3.01,0.021595988,superpathway of menaquinol-7 biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Menaquinol-7 biosynthesis
+30,lefse_res_t0_post,Pwy39,4.007319612,High Stability (HS),3.49,0.013109081,superpathway of purine nucleotide salvage,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Purine nucleotide salvage
+123,lefse_res_t0_pre,Pwy39,4.065620502,High Stability (HS),3.39,0.009825093,superpathway of purine nucleotide salvage,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Purine nucleotide salvage
+226,lefse_res_t1,Pwy39,4.058053107,High Stability (HS),3.42,0.004037639,superpathway of purine nucleotide salvage,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Purine nucleotide salvage
+316,lefse_res_t2,Pwy39,4.171895456,High Stability (HS),3.58,7.75E-05,superpathway of purine nucleotide salvage,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Purine nucleotide salvage
+420,lefse_res_t3,Pwy39,4.138175181,High Stability (HS),3.56,1.85E-07,superpathway of purine nucleotide salvage,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Purine nucleotide salvage
+544,lefse_res_t4,Pwy39,4.144748258,High Stability (HS),3.57,1.18E-05,superpathway of purine nucleotide salvage,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Purine nucleotide salvage
+429,lefse_res_t3,Pwy51,4.078721062,High Stability (HS),3.27,5.34E-05,superpathway of purine nucleotides de novo biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Purine nucleotides de novo biosynthesis I
+555,lefse_res_t4,Pwy51,4.080852632,High Stability (HS),3.14,0.032703286,superpathway of purine nucleotides de novo biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Purine nucleotides de novo biosynthesis I
+93,lefse_res_t0_post,Pwy166,3.501717967,Reduced Stability,3.08,0.01173443,superpathway of pyridoxal 5'-phosphate biosynthesis and salvage,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Pyridoxal 5'-phosphate biosynthesis and salvage
+185,lefse_res_t0_pre,Pwy166,3.415155928,Recovered-HS,3.03,0.00414702,superpathway of pyridoxal 5'-phosphate biosynthesis and salvage,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Pyridoxal 5'-phosphate biosynthesis and salvage
+492,lefse_res_t3,Pwy166,3.442159479,Recovered-LS,3.01,0.007100132,superpathway of pyridoxal 5'-phosphate biosynthesis and salvage,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Pyridoxal 5'-phosphate biosynthesis and salvage
+609,lefse_res_t4,Pwy166,3.475699091,Recovered-LS,3.06,0.002800165,superpathway of pyridoxal 5'-phosphate biosynthesis and salvage,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Pyridoxal 5'-phosphate biosynthesis and salvage
+332,lefse_res_t2,Pwy63,4.107440279,High Stability (HS),3.33,0.008135868,superpathway of pyrimidine nucleobases salvage,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Pyrimidine nucleobases salvage
+438,lefse_res_t3,Pwy63,4.08687505,High Stability (HS),3.35,0.000161309,superpathway of pyrimidine nucleobases salvage,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Pyrimidine nucleobases salvage
+561,lefse_res_t4,Pwy63,4.059181413,High Stability (HS),3.16,0.010954599,superpathway of pyrimidine nucleobases salvage,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Pyrimidine nucleobases salvage
+66,lefse_res_t0_post,Pwy124,3.837016669,Recovered-LS,3.25,0.012196262,superpathway of pyrimidine ribonucleotides de novo biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Pyrimidine ribonucleotides de novo biosynthesis
+163,lefse_res_t0_pre,Pwy124,3.834607283,Reduced Stability,3.23,0.00203095,superpathway of pyrimidine ribonucleotides de novo biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,Pyrimidine ribonucleotides de novo biosynthesis
+256,lefse_res_t1,Pwy124,3.83343479,Adaptive Stability,3.25,0.0025617,superpathway of pyrimidine ribonucleotides de novo biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Pyrimidine ribonucleotides de novo biosynthesis
+350,lefse_res_t2,Pwy124,3.865517404,Low Stability (LS),3.33,0.000500906,superpathway of pyrimidine ribonucleotides de novo biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,Pyrimidine ribonucleotides de novo biosynthesis
+465,lefse_res_t3,Pwy124,3.825441018,Adaptive Stability,3.13,0.012578843,superpathway of pyrimidine ribonucleotides de novo biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Pyrimidine ribonucleotides de novo biosynthesis
+590,lefse_res_t4,Pwy124,3.845497959,Recovered-LS,3.08,0.008095348,superpathway of pyrimidine ribonucleotides de novo biosynthesis,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Pyrimidine ribonucleotides de novo biosynthesis
+241,lefse_res_t1,Pwy69,3.855982473,High Stability (HS),3.3,0.001350171,thiamine diphosphate salvage II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Thiamine diphosphate salvage II
+441,lefse_res_t3,Pwy69,3.876105911,High Stability (HS),3.2,0.008055384,thiamine diphosphate salvage II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Thiamine diphosphate salvage II
+564,lefse_res_t4,Pwy69,3.892963212,High Stability (HS),3.31,0.001148277,thiamine diphosphate salvage II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Thiamine diphosphate salvage II
+493,lefse_res_t3,Pwy171,3.473343672,Adaptive Stability,3.14,0.000140942,thiamine diphosphate salvage IV (yeast),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Thiamine diphosphate salvage IV 
+239,lefse_res_t1,Pwy66,3.900853607,High Stability (HS),3.37,0.009592865,thiamine phosphate formation from pyrithiamine and oxythiamine (yeast),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,Thiamine phosphate formation from pyrithiamine and oxythiamine 
+440,lefse_res_t3,Pwy66,3.914088959,High Stability (HS),3.26,0.018931645,thiamine phosphate formation from pyrithiamine and oxythiamine (yeast),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,Thiamine phosphate formation from pyrithiamine and oxythiamine 
+563,lefse_res_t4,Pwy66,3.927983442,High Stability (HS),3.36,0.007379781,thiamine phosphate formation from pyrithiamine and oxythiamine (yeast),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,Thiamine phosphate formation from pyrithiamine and oxythiamine 
+309,lefse_res_t2,Pwy31,3.743381722,High Stability (HS),3.07,0.048623432,tRNA charging,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,tRNA charging
+188,lefse_res_t0_pre,Pwy185,3.534998527,Reduced Stability,3.24,0.001389986,tRNA processing,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,tRNA processing
+276,lefse_res_t1,Pwy185,3.470034972,Recovered-HS,3.11,0.004936342,tRNA processing,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,tRNA processing
+373,lefse_res_t2,Pwy185,3.440944359,Recovered-LS,3.19,0.007220778,tRNA processing,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,tRNA processing
+497,lefse_res_t3,Pwy185,3.589823317,Recovered-LS,3.23,0.002217683,tRNA processing,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,tRNA processing
+614,lefse_res_t4,Pwy185,3.60873409,Recovered-LS,3.22,0.014967,tRNA processing,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,tRNA processing
+89,lefse_res_t0_post,Pwy156,3.246153608,Recovered-LS,3.05,0.008150357,ubiquinol-7 biosynthesis (early decarboxylation),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,Ubiquinol-7 biosynthesis 
+24,lefse_res_t0_post,Pwy32,4.083252346,High Stability (HS),3.51,0.002593564,UDP-N-acetyl-D-glucosamine biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,UDP-N-acetyl-D-glucosamine biosynthesis I
+117,lefse_res_t0_pre,Pwy32,4.089765843,Recovered-LS,3.38,0.033643,UDP-N-acetyl-D-glucosamine biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,UDP-N-acetyl-D-glucosamine biosynthesis I
+222,lefse_res_t1,Pwy32,4.076944259,High Stability (HS),3.44,0.000722662,UDP-N-acetyl-D-glucosamine biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,UDP-N-acetyl-D-glucosamine biosynthesis I
+310,lefse_res_t2,Pwy32,4.1294377,High Stability (HS),3.42,0.002758968,UDP-N-acetyl-D-glucosamine biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,UDP-N-acetyl-D-glucosamine biosynthesis I
+414,lefse_res_t3,Pwy32,4.071496134,High Stability (HS),3.43,3.78E-05,UDP-N-acetyl-D-glucosamine biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,UDP-N-acetyl-D-glucosamine biosynthesis I
+538,lefse_res_t4,Pwy32,4.061953914,High Stability (HS),3.35,0.000510469,UDP-N-acetyl-D-glucosamine biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,UDP-N-acetyl-D-glucosamine biosynthesis I
+32,lefse_res_t0_post,Pwy41,4.06818355,High Stability (HS),3.51,0.008766107,UDP-N-acetylmuramoyl-pentapeptide biosynthesis I (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,UDP-N-acetylmuramoyl-pentapeptide biosynthesis I 
+125,lefse_res_t0_pre,Pwy41,3.985504397,High Stability (HS),3.2,0.020230093,UDP-N-acetylmuramoyl-pentapeptide biosynthesis I (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,UDP-N-acetylmuramoyl-pentapeptide biosynthesis I 
+228,lefse_res_t1,Pwy41,4.08501491,High Stability (HS),3.47,0.000389865,UDP-N-acetylmuramoyl-pentapeptide biosynthesis I (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,UDP-N-acetylmuramoyl-pentapeptide biosynthesis I 
+318,lefse_res_t2,Pwy41,4.130709886,High Stability (HS),3.55,0.000401932,UDP-N-acetylmuramoyl-pentapeptide biosynthesis I (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,UDP-N-acetylmuramoyl-pentapeptide biosynthesis I 
+422,lefse_res_t3,Pwy41,4.069286936,High Stability (HS),3.41,3.84E-05,UDP-N-acetylmuramoyl-pentapeptide biosynthesis I (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,UDP-N-acetylmuramoyl-pentapeptide biosynthesis I 
+546,lefse_res_t4,Pwy41,4.058572256,High Stability (HS),3.37,0.000512926,UDP-N-acetylmuramoyl-pentapeptide biosynthesis I (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,UDP-N-acetylmuramoyl-pentapeptide biosynthesis I 
+134,lefse_res_t0_pre,Pwy58,3.925084853,Low Stability (LS),3.1,0.026752808,UDP-N-acetylmuramoyl-pentapeptide biosynthesis II (lysine-containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,UDP-N-acetylmuramoyl-pentapeptide biosynthesis II 
+237,lefse_res_t1,Pwy58,3.914231093,High Stability (HS),3.12,0.021811776,UDP-N-acetylmuramoyl-pentapeptide biosynthesis II (lysine-containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,UDP-N-acetylmuramoyl-pentapeptide biosynthesis II 
+327,lefse_res_t2,Pwy58,3.964620176,High Stability (HS),3.29,0.013063451,UDP-N-acetylmuramoyl-pentapeptide biosynthesis II (lysine-containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,UDP-N-acetylmuramoyl-pentapeptide biosynthesis II 
+433,lefse_res_t3,Pwy58,3.998207815,High Stability (HS),3.25,0.000120687,UDP-N-acetylmuramoyl-pentapeptide biosynthesis II (lysine-containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,UDP-N-acetylmuramoyl-pentapeptide biosynthesis II 
+559,lefse_res_t4,Pwy58,4.000062441,High Stability (HS),3.21,0.000855643,UDP-N-acetylmuramoyl-pentapeptide biosynthesis II (lysine-containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,UDP-N-acetylmuramoyl-pentapeptide biosynthesis II 
+20,lefse_res_t0_post,Pwy27,4.053943208,High Stability (HS),3.42,0.016987587,UDP-N-acetylmuramoyl-pentapeptide biosynthesis III (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,UDP-N-acetylmuramoyl-pentapeptide biosynthesis III 
+114,lefse_res_t0_pre,Pwy27,3.971659101,High Stability (HS),3.21,0.012073108,UDP-N-acetylmuramoyl-pentapeptide biosynthesis III (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,UDP-N-acetylmuramoyl-pentapeptide biosynthesis III 
+218,lefse_res_t1,Pwy27,3.956672798,High Stability (HS),3.27,0.003447994,UDP-N-acetylmuramoyl-pentapeptide biosynthesis III (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,UDP-N-acetylmuramoyl-pentapeptide biosynthesis III 
+305,lefse_res_t2,Pwy27,4.117924963,High Stability (HS),3.53,0.000218638,UDP-N-acetylmuramoyl-pentapeptide biosynthesis III (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,UDP-N-acetylmuramoyl-pentapeptide biosynthesis III 
+410,lefse_res_t3,Pwy27,4.05001852,High Stability (HS),3.44,5.27E-06,UDP-N-acetylmuramoyl-pentapeptide biosynthesis III (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,UDP-N-acetylmuramoyl-pentapeptide biosynthesis III 
+534,lefse_res_t4,Pwy27,4.046703342,High Stability (HS),3.4,0.000330295,UDP-N-acetylmuramoyl-pentapeptide biosynthesis III (meso-diaminopimelate containing),"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,UDP-N-acetylmuramoyl-pentapeptide biosynthesis III 
+25,lefse_res_t0_post,Pwy33,4.104313096,High Stability (HS),3.39,0.033323666,UMP biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,UMP biosynthesis I
+118,lefse_res_t0_pre,Pwy33,4.028429351,High Stability (HS),3.23,0.02747289,UMP biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,UMP biosynthesis I
+311,lefse_res_t2,Pwy33,4.142208287,High Stability (HS),3.52,0.000385444,UMP biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,UMP biosynthesis I
+415,lefse_res_t3,Pwy33,4.084044714,High Stability (HS),3.37,0.000716075,UMP biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,UMP biosynthesis I
+539,lefse_res_t4,Pwy33,4.08242334,High Stability (HS),3.29,0.003886102,UMP biosynthesis I,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,UMP biosynthesis I
+26,lefse_res_t0_post,Pwy34,4.104313096,High Stability (HS),3.46,0.012969179,UMP biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,UMP biosynthesis II
+119,lefse_res_t0_pre,Pwy34,4.028429351,High Stability (HS),3.25,0.033015768,UMP biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,UMP biosynthesis II
+312,lefse_res_t2,Pwy34,4.142208287,High Stability (HS),3.55,0.000110794,UMP biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,UMP biosynthesis II
+416,lefse_res_t3,Pwy34,4.084044714,High Stability (HS),3.4,0.000314747,UMP biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,UMP biosynthesis II
+540,lefse_res_t4,Pwy34,4.08242334,High Stability (HS),3.32,0.000960077,UMP biosynthesis II,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,UMP biosynthesis II
+10,lefse_res_t0_post,Pwy13,4.151318023,High Stability (HS),3.54,0.011035049,UMP biosynthesis III,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Post,UMP biosynthesis III
+107,lefse_res_t0_pre,Pwy13,4.076296989,High Stability (HS),3.34,0.032404981,UMP biosynthesis III,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T0-Pre,UMP biosynthesis III
+211,lefse_res_t1,Pwy13,4.163383032,High Stability (HS),3.54,0.001723189,UMP biosynthesis III,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T1,UMP biosynthesis III
+294,lefse_res_t2,Pwy13,4.198644944,High Stability (HS),3.65,0.000179691,UMP biosynthesis III,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T2,UMP biosynthesis III
+398,lefse_res_t3,Pwy13,4.130598096,High Stability (HS),3.47,0.000181014,UMP biosynthesis III,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T3,UMP biosynthesis III
+522,lefse_res_t4,Pwy13,4.131667224,High Stability (HS),3.45,0.000302694,UMP biosynthesis III,"Vitamin, Energy Metabolism & Cell Wall Biosynthesis",T4,UMP biosynthesis III

@@ -1,0 +1,602 @@
+---
+title: "Figure 1 and Supplementary Figures 1-2: Baseline skin physiology and effect of tape stripping"
+author: "Aarthi Ravikrishnan"
+date: "`r format(Sys.Date(), '%B %d %Y')`"
+output:
+  rmdformats::readthedown
+editor_options:
+  chunk_output_type: console
+---
+
+Figure 1 (baseline skin physiology and perturbation by tape stripping),
+Supplementary Figure 1 (SC recovery in the pilot study) and Supplementary
+Figure 2 (baseline image-derived parameters).
+
+NTS = non-tape-stripped site; TS = tape-stripped site; SC = stratum corneum;
+TEWL = transepidermal water loss.
+
+# Setup
+
+```{r setup, include=TRUE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  cache = FALSE,
+  collapse = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center"
+)
+
+## General operations
+pacman::p_load(
+  tidyverse, magrittr, reshape2, readxl, scales, ggpubr,
+  conflicted, janitor, here, ggh4x, DT
+)
+
+## Stats and figure export
+pacman::p_load(rstatix, cowplot, rvg, officer, rmdformats)
+
+## Seed
+set.seed(100)
+
+## Folders, input file and helper functions
+figsfoldername <- "figs"
+editablepptfname <- "figppts"
+data_file <- here("data", "skin_stress_physio_data.xlsx") # physiology workbook
+
+for (d in c(figsfoldername, editablepptfname)) {
+  dir.create(here(d), recursive = TRUE, showWarnings = FALSE)
+}
+
+source(here("scripts", "fig_theme.R"))
+source(here("scripts", "fig_plot.R"))
+source(here("scripts", "aux_baseline_plot.R")) # comparisons, generate_plot()
+
+## Conflict management (set after all packages and helper scripts are loaded,
+## so that packages attached by the helpers cannot create new conflicts)
+conflicted::conflict_prefer_all("dplyr", quiet = TRUE)
+conflict_prefer("filter", "dplyr")
+conflict_prefer("select", "dplyr")
+conflict_prefer("rename", "dplyr")
+conflict_prefer("count", "dplyr")
+conflict_prefer("extract", "magrittr")
+conflicts_prefer(dplyr::left_join)
+conflicts_prefer(tidyr::expand)
+conflicts_prefer(dplyr::first)
+```
+
+# Load data
+
+```{r load-data}
+# Physiology data
+physio_data <- read_excel(path = data_file, sheet = "S1-S39 Consolidated") %>%
+  janitor::clean_names()
+
+physio_data <- physio_data %>%
+  dplyr::rename(
+    "NTS-TEWL" = "ns_site_tewl_mean",
+    "TS-TEWL" = "x2x_tewl_site_tewl_mean",
+    "NTS-Hydration" = "ns_site_hydration_mean",
+    "TS-Hydration" = "x2x_tewl_site_hydration_mean",
+    "NTS-Elasticity" = "ns_site_elasticity_mean",
+    "TS-Elasticity" = "x2x_tewl_site_elasticity_mean",
+    "NTS-SC_thickness" = "ns_site_sc_thickness_mean",
+    "TS-SC_thickness" = "x2x_tewl_site_sc_thickness_mean",
+    "NTS-Epidermis_thickness" = "ns_site_epidermis_thickness_mean",
+    "TS-Epidermis_thickness" = "x2x_tewl_site_epidermis_thickness_mean",
+    "NS-Melanin_thickness" = "ns_site_melanin_thickness_mean",
+    "TS-Melanin_thickness" = "x2x_tewl_site_melanin_thickness_mean",
+    "NS-SO2" = "ns_site_so2_percent_mean",
+    "TS-SO2" = "x2x_tewl_site_so2_percent_mean",
+    "NS-TBV" = "ns_site_tbv_mean",
+    "TS-TBV" = "x2x_tewl_site_tbv_mean",
+    "side" = "ven_dor"
+  ) %>%
+  mutate(
+    side = case_when(
+      side == "VEN" ~ "Ventral",
+      TRUE ~ "Dorsal"
+    )
+  ) %>%
+  mutate(
+    time_points_to_plot = case_when(
+      grepl("DY0\\+6", time_point) ~ "T1",
+      grepl("DY0\\b", time_point) ~ "T0",
+      grepl("DY1", time_point) ~ "T2",
+      grepl("DY2", time_point) ~ "T3",
+      grepl("DY3", time_point) ~ "T4",
+      TRUE ~ NA_character_ # no match
+    )
+  )
+
+# Colours for this figure (Old first, so it is listed first in legends)
+agegcol <- c("Old" = "#009FB3", "Young" = "#C05E4F")
+sampletypecol <- c("Dorsal" = "#00A600", "Ventral" = "#F98400")
+```
+
+# Baseline characteristics (all)
+
+## Image parameters: SC, epidermis, melanin, TBV
+
+```{r baseline-image-data}
+mean_com <- physio_data %>%
+  dplyr::select(
+    subject_id, side, age_group, time_points_to_plot,
+    colnames(physio_data)[grepl("NTS*|NS*", colnames(physio_data))]
+  ) %>%
+  select(-c("NTS-TEWL", "NTS-Hydration", "NTS-Elasticity", "NS-SO2"))
+
+mdf_mean_com <- melt(
+  mean_com,
+  id.vars = c("subject_id", "side", "age_group", "time_points_to_plot")
+)
+
+mdf_mean_com$variable <- str_replace_all(mdf_mean_com$variable, "NTS-", "")
+mdf_mean_com$variable <- str_replace_all(mdf_mean_com$variable, "NS-", "")
+```
+
+## Statistical comparisons
+
+```{r baseline-image-stats}
+mdf_mean_com$Group <- interaction(mdf_mean_com$age_group, mdf_mean_com$side, sep = "_")
+
+mdf_mean_com %>%
+  dplyr::group_by(side, age_group, variable) %>%
+  summarise(medianval = median(value)) %>%
+  datatable()
+
+stat.test <- mdf_mean_com %>%
+  group_by(variable) %>%
+  # Paired Wilcoxon within an age group (same subject and time point),
+  # Wilcoxon rank-sum between age groups; see compare_groups()
+  group_modify(~ compare_groups(.x, comparisons, pair_by = c("subject_id", "time_points_to_plot"))) %>%
+  ungroup() %>%
+  rstatix::adjust_pvalue(method = "fdr") %>%
+  rstatix::add_significance("p.adj")
+
+ymax_per_variable <- mdf_mean_com %>%
+  group_by(side, variable, age_group) %>%
+  summarise(ymax = max(!!sym(unique(stat.test$.y.)), na.rm = TRUE)) %>%
+  mutate(y.position = ymax + 3 + 0.2 * (row_number() - 1))
+
+stat.test <- stat.test %>%
+  separate(group1, into = c("age_group", "side"), remove = FALSE) %>%
+  left_join(ymax_per_variable, by = c("age_group", "side", "variable"))
+
+stat.test.1 <- stat.test %>%
+  group_by(variable, group1, group2) %>%
+  mutate(y.position = max(statistic, na.rm = TRUE) + 1:n())
+
+# Test results
+stat.test %>%
+  select(any_of(c(
+    "variable", "group1", "group2", "test", "n1", "n2", "statistic", "p", "p.adj", "p.adj.signif"
+  ))) %>%
+  DT::datatable() %>%
+  DT::formatSignif(columns = c("p", "p.adj"), digits = 3)
+```
+
+```{r baseline-image-plots}
+sc_thickness_plot <- generate_plot(
+  stat.test = stat.test,
+  mdf_mean_com = mdf_mean_com,
+  agegcol = agegcol,
+  variable_name = "SC_thickness"
+)
+
+epi_thickness_plot <- generate_plot(
+  stat.test = stat.test,
+  mdf_mean_com = mdf_mean_com,
+  agegcol = agegcol,
+  variable_name = "Epidermis_thickness"
+)
+
+melanin_thickness_plot <- generate_plot(
+  stat.test = stat.test,
+  mdf_mean_com = mdf_mean_com,
+  agegcol = agegcol,
+  variable_name = "Melanin_thickness"
+)
+
+tbv_plot <- generate_plot(
+  stat.test = stat.test,
+  mdf_mean_com = mdf_mean_com,
+  agegcol = agegcol,
+  variable_name = "TBV"
+)
+```
+
+```{r baseline-image-grid}
+supp_fig_plot <- plot_grid(
+  epi_thickness_plot, melanin_thickness_plot, tbv_plot,
+  ncol = 3
+)
+
+makeedtiableppt(epi_thickness_plot, "epi_thickness_plot.pptx", width = 2.65, height = 3)
+```
+
+## Physiology alone
+
+For FDR correction, individual parameters are grouped.
+
+```{r baseline-physio-stats}
+mean_com_physio <- physio_data %>%
+  dplyr::select(
+    c(subject_id, side, age_group, time_points_to_plot, "NTS-Hydration", "NTS-TEWL", "NTS-Elasticity")
+  )
+
+mdf_mean_com_physio <- melt(
+  mean_com_physio,
+  id.vars = c("subject_id", "side", "age_group", "time_points_to_plot")
+)
+
+mdf_mean_com_physio$variable <- str_replace_all(mdf_mean_com_physio$variable, "NTS-", "")
+
+mdf_mean_com_physio$Group <- interaction(
+  mdf_mean_com_physio$age_group,
+  mdf_mean_com_physio$side,
+  sep = "_"
+)
+
+mdf_mean_com_physio %>%
+  dplyr::group_by(side, age_group, variable) %>%
+  summarise(medianval = median(value)) %>%
+  datatable()
+
+stat.test_physio <- mdf_mean_com_physio %>%
+  group_by(variable) %>%
+  # Paired Wilcoxon within an age group (same subject and time point),
+  # Wilcoxon rank-sum between age groups; see compare_groups()
+  group_modify(~ compare_groups(.x, comparisons, pair_by = c("subject_id", "time_points_to_plot"))) %>%
+  ungroup() %>%
+  rstatix::adjust_pvalue(method = "fdr") %>%
+  rstatix::add_significance("p.adj")
+
+ymax_per_variable <- mdf_mean_com_physio %>%
+  group_by(side, variable, age_group) %>%
+  summarise(ymax = max(!!sym(unique(stat.test_physio$.y.)), na.rm = TRUE)) %>%
+  mutate(y.position = ymax + 3 + 0.2 * (row_number() - 1))
+
+stat.test_physio <- stat.test_physio %>%
+  separate(group1, into = c("age_group", "side"), remove = FALSE) %>%
+  left_join(ymax_per_variable, by = c("age_group", "side", "variable"))
+
+stat.test_physio.1 <- stat.test_physio %>%
+  group_by(variable, group1, group2) %>%
+  mutate(y.position = max(statistic, na.rm = TRUE) + 1:n())
+
+# Test results
+stat.test_physio %>%
+  select(any_of(c(
+    "variable", "group1", "group2", "test", "n1", "n2", "statistic", "p", "p.adj", "p.adj.signif"
+  ))) %>%
+  DT::datatable() %>%
+  DT::formatSignif(columns = c("p", "p.adj"), digits = 3)
+```
+
+## Physiology plots
+
+```{r baseline-physio-plots}
+tewl_plot <- generate_plot(
+  stat.test = stat.test_physio,
+  mdf_mean_com = mdf_mean_com_physio,
+  agegcol = agegcol,
+  variable_name = "TEWL"
+)
+
+hyd_plot <- generate_plot(
+  stat.test = stat.test_physio,
+  mdf_mean_com = mdf_mean_com_physio,
+  agegcol = agegcol,
+  variable_name = "Hydration"
+)
+
+els_plot <- generate_plot(
+  stat.test = stat.test_physio,
+  mdf_mean_com = mdf_mean_com_physio,
+  agegcol = agegcol,
+  variable_name = "Elasticity"
+)
+```
+
+## Median values
+
+### Physiology
+
+```{r median-physio}
+med_df <- mdf_mean_com_physio %>%
+  group_by(variable, side, age_group) %>%
+  summarise(med = median(value))
+
+side_change <- med_df %>%
+  pivot_wider(names_from = side, values_from = med) %>%
+  mutate(rel_median_diff = abs(Dorsal - Ventral) / Ventral * 100)
+
+max(side_change$rel_median_diff)
+
+side_change %>%
+  ungroup() %>%
+  DT::datatable() %>%
+  DT::formatRound(columns = c("Dorsal", "Ventral", "rel_median_diff"), digits = 2)
+```
+
+### Image parameters
+
+```{r median-image}
+med_df <- mdf_mean_com %>%
+  group_by(variable, side, age_group) %>%
+  summarise(med = median(value))
+
+side_change <- med_df %>%
+  pivot_wider(names_from = age_group, values_from = med) %>%
+  mutate(rel_median_diff = abs(Old - Young) / Young * 100)
+
+max(side_change$rel_median_diff)
+
+side_change %>%
+  ungroup() %>%
+  DT::datatable() %>%
+  DT::formatRound(columns = c("Old", "Young", "rel_median_diff"), digits = 2)
+```
+
+### Grid
+
+```{r baseline-physio-grid}
+physiomain_fig_plot <- plot_grid(tewl_plot, hyd_plot, ncol = 2)
+
+makeedtiableppt(physiomain_fig_plot, "physiomain_fig_plot.pptx", width = 6, height = 3)
+makeedtiableppt(els_plot, "els_plot.pptx", width = 3, height = 3)
+```
+
+## SC thickness plot export
+
+```{r sc-plot-export}
+makeedtiableppt(sc_thickness_plot, "sc_plot_only_1.pptx", width = 3, height = 3)
+```
+
+
+# Perturbation by tape stripping
+
+## Heatmap: fold change (tape-stripped / non-tape-stripped, T0)
+
+```{r heatmap-perturbation-fc}
+perturbation <- physio_data %>%
+  dplyr::select(
+    "NTS-Epidermis_thickness", "TS-Epidermis_thickness",
+    "NS-SO2", "TS-SO2",
+    "NS-TBV", "TS-TBV",
+    "NTS-SC_thickness", "TS-SC_thickness",
+    "NS-Melanin_thickness", "TS-Melanin_thickness",
+    "NTS-TEWL", "TS-TEWL",
+    "NTS-Hydration", "TS-Hydration",
+    "NTS-Elasticity", "TS-Elasticity"
+  ) %>%
+  mutate(across(everything(), as.numeric)) %>%
+  mutate(across(everything(), ~ round(., 2))) %>%
+  cbind(physio_data %>% dplyr::select("age_group", "time_points_to_plot", "side")) %>%
+  filter(time_points_to_plot == "T0") %>%
+  mutate(
+    # absolute differences
+    epi_diff = `TS-Epidermis_thickness` - `NTS-Epidermis_thickness`,
+    so2_diff = `TS-SO2` - `NS-SO2`,
+    sc_diff = `TS-SC_thickness` - `NTS-SC_thickness`,
+    melanin_diff = `TS-Melanin_thickness` - `NS-Melanin_thickness`,
+    tbv_diff = `NS-TBV` - `TS-TBV`,
+    tewl_diff = `NTS-TEWL` - `TS-TEWL`,
+    hydration_diff = `NTS-Hydration` - `TS-Hydration`,
+    elasticity_diff = `NTS-Elasticity` - `TS-Elasticity`,
+    # fold changes (TS / NTS)
+    ratio_epi_diff = `TS-Epidermis_thickness` / `NTS-Epidermis_thickness`,
+    notratio_so2_diff = `TS-SO2` / `NS-SO2`,
+    ratio_sc_diff = `TS-SC_thickness` / `NTS-SC_thickness`,
+    ratio_melanin_diff = `TS-Melanin_thickness` / `NS-Melanin_thickness`,
+    ratio_tewl_diff = `TS-TEWL` / `NTS-TEWL`,
+    ratio_hydration_diff = `TS-Hydration` / `NTS-Hydration`,
+    ratio_elasticity_diff = `TS-Elasticity` / `NTS-Elasticity`,
+    notratio_tbv_diff = `TS-TBV` / `NS-TBV`,
+    # differences normalised to NTS
+    normepi_diff = (`TS-Epidermis_thickness` - `NTS-Epidermis_thickness`) /
+      `NTS-Epidermis_thickness`,
+    normso2_diff = (`TS-SO2` - `NS-SO2`) / `NS-SO2`,
+    normsc_diff = (`TS-SC_thickness` - `NTS-SC_thickness`) / `NTS-SC_thickness`,
+    normmelanin_diff = (`TS-Melanin_thickness` - `NS-Melanin_thickness`) /
+      `NS-Melanin_thickness`,
+    normTBV_diff = (`TS-TBV` - `NS-TBV`) / `NS-TBV`
+  )
+
+hm_data <- perturbation %>%
+  dplyr::select(age_group, side, starts_with("ratio")) %>%
+  melt() %>%
+  group_by(age_group, side, variable) %>%
+  summarise(FC = mean(value)) %>%
+  mutate(
+    variable1 = case_when(
+      variable == "ratio_epi_diff" ~ "Epidermis\nthickness",
+      variable == "ratio_sc_diff" ~ "SC",
+      variable == "ratio_melanin_diff" ~ "Melanin",
+      variable == "ratio_tewl_diff" ~ "TEWL",
+      variable == "ratio_hydration_diff" ~ "Hydration",
+      variable == "ratio_elasticity_diff" ~ "Elasticity"
+    )
+  )
+
+hm_data_toplot <- hm_data %>%
+  filter(variable %in% c("ratio_sc_diff", "ratio_tewl_diff", "ratio_hydration_diff"))
+
+hm_data_toplot$group <- ifelse(
+  grepl("tewl|hydration|elasticity", hm_data_toplot$variable),
+  "physio",
+  "structure"
+)
+
+conflicted::conflicts_prefer(base::as.factor)
+
+hm_data_toplot$variable1 <- factor(
+  hm_data_toplot$variable1,
+  levels = c("Hydration", "TEWL", "SC")
+)
+
+heatmap_degree_affect <- ggplot(
+  hm_data_toplot,
+  aes(x = side, y = variable1, fill = FC, label = FC)
+) +
+  geom_tile(color = "white", linewidth = 0.8) +
+  ggh4x::facet_grid2(~age_group, independent = "none", scales = "free") +
+  scale_fill_distiller(palette = "Blues", direction = 1) +
+  labs(title = "", x = "Side", y = "Feature") +
+  geom_text(aes(label = round(FC, 2)), size = 5) +
+  theme_classic() +
+  theme(
+    strip.text = element_text(size = 12, face = "bold"),
+    axis.title = element_text(size = 12),
+    axis.text = element_text(size = 12),
+    legend.title = element_text(size = 14),
+    legend.text = element_text(size = 14),
+    legend.position = "none",
+    plot.margin = margin(0, 0, 0, 0)
+  ) +
+  xlab("") +
+  ylab("")
+
+# Values shown in the heatmap
+hm_data_toplot %>%
+  ungroup() %>%
+  select(age_group, side, variable1, FC) %>%
+  DT::datatable() %>%
+  DT::formatRound(columns = "FC", digits = 2)
+
+makeedtiableppt(
+  heatmap_degree_affect,
+  "heatmap_degree_affect_tewlhydsc_wolog2.pptx",
+  height = 3,
+  width = 4.3
+)
+```
+
+## Median range
+
+```{r median-range}
+medval <- perturbation %>%
+  dplyr::select(age_group, side, starts_with("ratio")) %>%
+  melt() %>%
+  group_by(age_group, side, variable) %>%
+  summarise(
+    median_range = paste0(
+      round(median(value, na.rm = TRUE), 2),
+      " (",
+      round(min(value, na.rm = TRUE), 2),
+      "–",
+      round(max(value, na.rm = TRUE), 2),
+      ")"
+    ),
+    med_val = round(median(value, na.rm = TRUE), 2)
+  )
+
+medval %>% DT::datatable()
+
+medval %>%
+  group_by(variable) %>%
+  summarise(
+    max_med = max(med_val),
+    min_med = min(med_val)
+  ) %>%
+  DT::datatable()
+```
+
+# Supplementary Figure 1: SC recovery in the pilot (phase 1) study
+
+Fold change in SC thickness at Days 0, 2 and 14 in the pilot study: the
+tape-stripped (TS) thickness divided by the non-tape-stripped (NTS) thickness of
+the same subject and side at the same day. The shaded grey box marks the recovery
+region.
+
+```{r supp1-load-data}
+sc_rec <- read_excel(here("data", "phase1", "SC_recovery.xlsx"), sheet = "Long_Format") %>%
+  clean_names()
+```
+
+```{r supp1-fold-change}
+# TS / NTS at each day, per subject and side
+df_fold_change <- sc_rec %>%
+  select(subject_id, day, region, sc_thick_um) %>%
+  pivot_wider(names_from = region, values_from = sc_thick_um) %>%
+  mutate(
+    Dorsal = D_TS / D_NTS,
+    Ventral = V_TS / V_NTS,
+    subject_id = as.factor(subject_id)
+  ) %>%
+  select(subject_id, day, Dorsal, Ventral) %>%
+  pivot_longer(c(Dorsal, Ventral), names_to = "side", values_to = "value") %>%
+  mutate(day = factor(day, levels = c("Day0", "Day2", "Day14")))
+
+df_fold_change %>%
+  group_by(side, day) %>%
+  summarise(
+    n = sum(!is.na(value)),
+    median = median(value, na.rm = TRUE),
+    min = min(value, na.rm = TRUE),
+    max = max(value, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  DT::datatable(caption = "Supplementary Figure 1: fold change (TS / NTS)") %>%
+  DT::formatRound(columns = c("median", "min", "max"), digits = 2)
+```
+
+```{r supp1-plot}
+sc_rec_respective_baselines <- ggplot(df_fold_change, aes(x = day, y = value, color = side)) +
+  # Recovery band (drawn once, so it is opaque grey as in the published figure)
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 0.95, ymax = 1.05, fill = "grey80") +
+  geom_point(position = position_jitterdodge()) +
+  geom_boxplot(width = 0.9, outliers = FALSE, alpha = 0.95) +
+  theme(legend.position = "none") +
+  facet_grid(~side, scales = "free") +
+  ylab("Fold change") +
+  labs(title = "", x = "") +
+  scale_color_manual(values = sampletypecol)
+
+makeedtiableppt(
+  sc_rec_respective_baselines,
+  "sc_rec_respective_baselines.pptx",
+  width = 6,
+  height = 4
+)
+```
+
+# Figures
+
+Panels as they appear in the manuscript. Figure 1A (study design) and 1D
+(ultrasound images) are not generated by code.
+
+## Figure 1B: TEWL and hydration
+
+```{r fig1b, fig.width=8, fig.height=4.5}
+physiomain_fig_plot
+```
+
+## Figure 1C: SC thickness
+
+```{r fig1c, fig.width=4, fig.height=4.5}
+sc_thickness_plot
+```
+
+## Figure 1E: Fold change after tape stripping
+
+```{r fig1e, fig.width=5.5, fig.height=3.5}
+heatmap_degree_affect
+```
+
+## Supplementary Figure 1: SC recovery in the pilot study
+
+```{r supp1, fig.width=5, fig.height=3.5}
+sc_rec_respective_baselines
+```
+
+## Supplementary Figure 2: Elasticity, epidermis, melanin and TBV
+
+```{r supp2, fig.width=8, fig.height=9}
+plot_grid(
+  els_plot, epi_thickness_plot, melanin_thickness_plot, tbv_plot,
+  ncol = 2,
+  labels = c("A", "B", "C", "D")
+)
+```

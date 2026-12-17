@@ -1,0 +1,224 @@
+---
+title: "Modelling for future end point values (Incremental)"
+author: "Aarthi"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+   toc: true
+   keep_md: true
+toc_float: true
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r clearRsession, include=TRUE, eval=FALSE}
+.rs.restartR() # To ensure that the knit object and R code gives same result
+```
+
+
+```{r setup, include=TRUE}
+# Set up the R Markdown environment
+ 
+set.seed(100)
+rm(list=ls())
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+# General operations
+pacman::p_load(tidyverse, here) #Tidyverse has ggplot2, dplyr, tidyr, readr, stringr, 
+                          #purrr, forcats, tibble
+# Machine learning
+pacman::p_load(caret, randomForest, gbm)
+```
+
+# Data loading  
+
+```{r dataloading}
+
+wide_df <- read.csv(here('wide_df_with_org.csv'))
+wide_df_alpha <- read.csv(here('wide_df_alphaparam.csv')) %>% 
+  select(subject_id, side, contains(c("richness", "simpson", "shannon")))
+
+wide_df_wodiff <- wide_df %>%
+  left_join(wide_df_alpha, by=c('subject_id', 'side')) %>% 
+  select(-contains('diff')) %>% 
+  select(-contains('time')) %>%
+  select(-X) %>% 
+  select(-contains(c("tbv", "so2", "melanin", "epidermis"))) 
+
+# This is to rename the columns
+prefixes_to_exclude <- c("subject_id", "age_g", "side", "tewl",
+                         "hydration", "sc", "elasticity")
+cols_to_rename <- !sapply(names(wide_df_wodiff), function(col) {
+  any(sapply(prefixes_to_exclude, function(prefix) {
+    startsWith(col, prefix)
+  }))
+})
+
+for (i in which(cols_to_rename)) {
+  old_name <- names(wide_df_wodiff)[i]
+  new_name <- paste0("microbial_", old_name)
+  names(wide_df_wodiff)[i] <- new_name
+}
+
+wide_df_wodiff_unnorm <- wide_df_wodiff %>% mutate(age_g = as.factor(age_g),
+                                            side=as.factor(side))
+wide_df_wodiff <- wide_df_wodiff_unnorm %>%
+  mutate(across(where(is.numeric), ~ (. - min(.)) / (max(.) - min(.))))
+
+min_original <- min(wide_df_wodiff_unnorm$sc_thickness_mean_T4)
+max_original <- max(wide_df_wodiff_unnorm$sc_thickness_mean_T4)
+range_original <- max_original - min_original
+
+# 4. Normalize the training and
+```
+
+# Helper function
+
+
+```{r helper}
+
+source(here('scripts', 'aux_future_prediction.R'))
+source(here('scripts','fig_theme.R'))
+```
+
+# Run Analysis 
+
+## SC
+```{r runanalysissc}
+conflicted::conflicts_prefer(dplyr::filter)
+sc <- run_target_analysis("sc_thickness_mean_T4")
+DT::datatable(sc)
+write.csv(sc, 'sc_incremental.csv')
+```
+
+## Hydration
+```{r runanalysishyd}
+conflicted::conflicts_prefer(dplyr::filter)
+hydration <- run_target_analysis("hydration_mean_T4")
+DT::datatable(hydration)
+write.csv(hydration, 'hydration_incremental.csv')
+```
+
+## TEWL
+```{r runanalysistewl}
+conflicted::conflicts_prefer(dplyr::filter)
+tewl <- run_target_analysis("tewl_mean_T4")
+DT::datatable(tewl)
+write.csv(tewl, 'tewl_incremental.csv')
+```
+
+# Take top 5 models and plot the MAE
+## Hydration
+```{r top5hydration,fig.width=7, fig.height=4}
+hydration_top_model <- hydration %>% arrange(MAE) %>%
+  filter(overfit_risk == 'N')  %>% head(5) %>% mutate(pred_param = 'Hydration')  %>%
+  mutate(clean_time_point = str_remove(Time_Point, "_")) %>%
+  mutate(tp_feature = paste0(Feature_Set,": ", clean_time_point))
+
+# hydration_top_model$tp_feature <- factor(hydration_top_model$tp_feature,
+#                                      levels = (hydration_top_model$tp_feature[order(hydration_top_model$MAE)]))
+hydration_top_model$Num_Features <- as.factor(hydration_top_model$Num_Features)
+hydration_plot <- ggplot(hydration_top_model, aes(y= tp_feature, x=MAE, fill=Num_Features)) +
+  geom_bar(stat = "identity", width = 0.5) +
+  scale_fill_manual(values=c("goldenrod", "coral","forestgreen", "orchid4","cornflowerblue")) + theme_bw()  + 
+   theme(legend.text = element_text(size=12),
+    axis.text = element_text(size=14), # Rotate labels
+    axis.text.x=element_text(angle=90)) +
+  ggtitle('Hydration T4 prediction') +
+  ylab('Top feature') + coord_flip() + 
+  # Add the text labels on top of the bars
+  geom_text(aes(label = round(MAE,3)), 
+            hjust = 0.75, 
+            vjust = -0.25,
+            size = 4, # Adjust the size of the text
+            color = "black")+ facet_grid(~Model, scales='free_x',space = "free")
+
+print(hydration_plot)
+makeedtiableppt(hydration_plot, 'hydration_plot.pptx', width=8, height = 5)
+```
+
+
+## TEWL
+```{r tewltop5,fig.width=7, fig.height=4}
+tewl_top_model <- tewl %>%
+  arrange(MAE) %>%
+  filter(overfit_risk == 'N')  %>%
+  head(5) %>%
+  mutate(pred_param = 'TEWL')  %>%
+  mutate(clean_time_point = str_remove(Time_Point, "_")) %>%
+  mutate(tp_feature = paste0(Feature_Set,": ", clean_time_point))
+
+tewl_top_model$Num_Features <- as.factor(tewl_top_model$Num_Features)
+tewl_plot <- ggplot(tewl_top_model, aes(y= tp_feature, x=MAE, fill=Num_Features)) +
+  geom_bar(stat = "identity") +
+  scale_fill_manual(values=c("goldenrod", "coral","forestgreen", "orchid4","cornflowerblue")) + theme_bw() +
+   theme(legend.text = element_text(size=12),
+    axis.text = element_text(size=14),
+    axis.text.x=element_text(angle=90)# Rotate labels
+    ) +
+  ggtitle('TEWl T4 prediction') +
+  ylab('Top feature')+ coord_flip()+ 
+  # Add the text labels on top of the bars
+  geom_text(aes(label = round(MAE,3)), 
+            hjust = 0.75, 
+            vjust = -0.25,
+            size = 4, # Adjust the size of the text
+            color = "black") + facet_wrap(~Model, scales='free')+ facet_grid(~Model, scales='free_x',space = "free")
+print(tewl_plot)
+makeedtiableppt(tewl_plot, 'tewl_plot.pptx', width=6, height = 5)
+
+```
+
+## SC
+```{r sctop5,fig.width=7, fig.height=4}
+sc_top_model <- sc %>%
+  arrange(MAE) %>%
+  filter(overfit_risk == 'N')  %>%
+  head(5) %>%
+  mutate(pred_param = 'Stratum corneum')  %>%
+  mutate(clean_time_point = str_remove(Time_Point, "_")) %>%
+  mutate(tp_feature = paste0(Feature_Set,": ", clean_time_point, ": ", Model))
+
+sc_top_model$Num_Features <- as.factor(sc_top_model$Num_Features)
+
+sc_plot <- ggplot(sc_top_model, aes(y= tp_feature, x=MAE, fill=Num_Features)) +
+  geom_bar(stat = "identity") +
+  scale_fill_manual(values=c("goldenrod", "coral","forestgreen", "orchid4","cornflowerblue")) + theme_bw() +
+   theme(legend.text = element_text(size=12),
+    axis.text = element_text(size=14), # Rotate labels
+    axis.text.x=element_text(angle=90)) +
+  ggtitle('Stratum corneum T4 prediction') +
+  ylab('Top feature') + coord_flip()+ 
+  # Add the text labels on top of the bars
+  geom_text(aes(label = round(MAE,3)), 
+            hjust = 0.75, 
+            vjust = -0.25,
+            size = 4, # Adjust the size of the text
+            color = "black")+ facet_grid(~Model, scales='free_x',space = "free")
+
+print(sc_plot)
+makeedtiableppt(sc_plot, 'sc_plot.pptx', width=4.5, height = 5)
+```
+
+## All combined
+```{r allcombined, fig.width=8, fig.height=6}
+all_res <- rbind(hydration_top_model, tewl_top_model, sc_top_model)
+bar_plot_all_res <- ggplot(all_res, aes(x = tp_feature, y = MAE, fill = Num_Features)) +
+  geom_bar(stat = "identity") + facet_grid(~pred_param, scales='free')+  scale_fill_manual(values=c("goldenrod", "coral","forestgreen", "orchid4","cornflowerblue", "honeydew4", "tomato4", "violetred4", "blue4", "darkolivegreen", "burlywood", "purple")) +
+   theme_bw() +
+   theme(legend.text = element_text(size=12),
+         axis.text.x = element_text(angle = 90, hjust = 1),
+    axis.text = element_text(size=14),
+    strip.text = element_text(size=14), axis.title = element_text(size=14)) + ylab('Normalised MAE') + xlab('Feature')+ 
+  # Add the text labels on top of the bars
+  geom_text(aes(label = round(MAE,3)), 
+            hjust = 0.75, 
+            vjust = -0.25,
+            size = 4, # Adjust the size of the text
+            color = "black")
+
+plot(bar_plot_all_res)
+
+source(here('scripts', 'fig_theme.R'))
+
+makeedtiableppt(bar_plot_all_res,'bar_plot_all_res_normMAE.pptx', width=9, height = 6 )
+```

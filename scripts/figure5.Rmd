@@ -1,0 +1,579 @@
+---
+title: "Figure 5: Predictors of skin barrier recovery (time-dependent Cox models)"
+author: "Aarthi Ravikrishnan"
+date: "`r format(Sys.Date(), '%B %d %Y')`"
+output:
+  rmdformats::readthedown
+editor_options:
+  chunk_output_type: console
+---
+
+Time-dependent Cox proportional hazards models of the time to recovery of TEWL,
+hydration, stratum corneum (SC) thickness and the microbiome (72 subject/sides).
+Each model includes:
+
+* **Time-varying covariates**: TEWL, hydration, SC thickness, richness, Shannon
+  diversity and nine taxa, measured at T0-Pre, T0-Post and T1-T4.
+* **Time-varying recovery of the other outcomes** (0 before recovery, 1 after).
+* **Fixed covariates**: age group (reference: Young), side (reference: Dorsal)
+  and microbiome stability group (reference: U-H).
+
+The helper functions are
+in `scripts/aux_cox.R`. Recovery is defined as in Figures 2C and 4E.
+
+# Setup
+
+```{r setup, include=TRUE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  cache = FALSE,
+  collapse = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center"
+)
+
+pacman::p_load(tidyverse, here, conflicted, DT, reshape2, scales, readxl, janitor)
+pacman::p_load(survival, ggalluvial, cowplot, rvg, officer, rmdformats)
+
+## Folders and helper functions
+figsfoldername <- "figs"
+editablepptfname <- "figppts"
+
+for (d in c(figsfoldername, editablepptfname)) {
+  dir.create(here(d), recursive = TRUE, showWarnings = FALSE)
+}
+
+source(here("scripts", "fig_theme.R"))
+source(here("scripts", "fig_plot.R"))
+source(here("scripts", "aux_cox.R"))
+
+# Robust standard errors clustered by participant (both body sites of a
+# participant are correlated). Set to FALSE for unclustered standard errors.
+cox_cluster_by_subject <- TRUE
+
+conflicted::conflict_prefer_all("dplyr", quiet = TRUE)
+
+set.seed(123)
+
+## Time (hours) of each measurement time point
+time_mapping <- c(
+  "T0_Pre" = 0,
+  "T0_Post" = 1,
+  "T1" = 6,
+  "T2" = 24,
+  "T3" = 48,
+  "T4" = 72
+)
+
+## Microbiome stability groups (cluster number -> label)
+group_labels <- c(
+  "1" = "U-H", "6" = "U-L", "3" = "IS-H",
+  "2" = "IS-L", "4" = "RS-H", "5" = "RS-L"
+)
+```
+
+# Load data
+
+Run `figure2.Rmd` and `figure4.Rmd` first: they write the recovery files read
+here. The recovery definitions are the same as in Figure 2C (Venn diagram),
+Figure 4E and Supplementary Figure 11.
+
+* `all_rec_data_yes_no.csv` (written by `figure2.Rmd`): TEWL, hydration and SC
+  recovery status and time of recovery per subject/side.
+* `microbiome_recovery_yc.csv` (written by `figure4.Rmd`): microbiome
+  stabilisation (theta YC) and time of stabilisation.
+
+```{r load-recovery}
+physio_rec <- read.csv(here("results", "new_recovery_results", "all_rec_data_yes_no.csv"),
+                       check.names = FALSE)
+physio_rec <- physio_rec[, names(physio_rec) != "", drop = FALSE] # drop the row-number column
+microbiome_rec <- read.csv(here("results", "new_recovery_results", "microbiome_recovery_yc.csv"))
+```
+
+# Covariates
+
+One row per subject/side with each covariate at every time point:
+
+* **TEWL, hydration, SC thickness**: T0-Pre is the non-tape-stripped site at
+  Day 0; T0-Post and T1-T4 are the tape-stripped site.
+* **Richness, Simpson, Shannon**: alpha diversity of each sample.
+* **Taxa**: the five most abundant species at T0-Pre in each age group and site
+  (taxa with mean relative abundance > 0.1%, blanks removed), at every time point.
+* **Age group and microbiome stability group.**
+
+```{r covariates}
+time_order <- names(time_mapping)
+
+## Physiology
+physio <- readxl::read_excel(here("data", "skin_stress_physio_data.xlsx"),
+                             sheet = "S1-S39 Consolidated") %>%
+  janitor::clean_names() %>%
+  mutate(
+    side = ifelse(ven_dor == "VEN", "Ventral", "Dorsal"),
+    day = case_when(
+      grepl("DY0\\+6", time_point) ~ "T1",
+      grepl("DY0\\b", time_point) ~ "T0",
+      grepl("DY1", time_point) ~ "T2",
+      grepl("DY2", time_point) ~ "T3",
+      grepl("DY3", time_point) ~ "T4"
+    )
+  )
+
+physio_wide <- bind_rows(
+  physio %>%
+    filter(day == "T0") %>%
+    transmute(subject_id, side, tp = "T0_Pre",
+              tewl = ns_site_tewl_mean,
+              hydration = ns_site_hydration_mean,
+              sc = ns_site_sc_thickness_mean),
+  physio %>%
+    transmute(subject_id, side, tp = ifelse(day == "T0", "T0_Post", day),
+              tewl = x2x_tewl_site_tewl_mean,
+              hydration = x2x_tewl_site_hydration_mean,
+              sc = x2x_tewl_site_sc_thickness_mean)
+) %>%
+  pivot_wider(names_from = tp, values_from = c(tewl, hydration, sc),
+              names_glue = "{.value}_{tp}")
+
+## Alpha diversity
+alpha_wide <- readRDS(here("data", "alphadiv.RDS"))$all_alpha %>%
+  ungroup() %>%
+  filter(age_g != "Blank") %>%
+  mutate(tp = gsub("-", "_", as.character(timepoints))) %>%
+  select(subject_id, side, tp, richness, simpson, shannon) %>%
+  pivot_wider(names_from = tp, values_from = c(richness, simpson, shannon),
+              names_glue = "{.value}_{tp}")
+
+## Taxa
+load(here("data", "taxa_lvmh_all.RData"))
+load(here("data", "metadata_final.Rdata"))
+
+sample_meta <- metadata_all_final %>%
+  ungroup() %>%
+  filter(age_g != "Blank") %>%
+  mutate(tp = gsub("-", "_", as.character(timepoints)))
+
+blank_libraries <- metadata_all_final %>% filter(age_g == "Blank") %>% pull(library_id)
+taxa_profile <- tax.s.profile.bracken.fil.renorm[
+  , setdiff(colnames(tax.s.profile.bracken.fil.renorm), blank_libraries)
+]
+taxa_profile <- taxa_profile[rowSums(taxa_profile) != 0, ]
+taxa_profile <- taxa_profile[rowMeans(taxa_profile) > 0.1, ]
+
+taxa_long <- as.data.frame(t(taxa_profile)) %>%
+  rownames_to_column("library_id") %>%
+  pivot_longer(-library_id, names_to = "taxon") %>%
+  inner_join(sample_meta %>% select(library_id, tp, subject_id, age_g, side), by = "library_id")
+
+selected_taxa <- taxa_long %>%
+  filter(tp == "T0_Pre") %>%
+  group_by(age_g, side, taxon) %>%
+  summarise(mean_abundance = mean(value), .groups = "drop") %>%
+  group_by(age_g, side) %>%
+  slice_max(mean_abundance, n = 5, with_ties = FALSE) %>%
+  pull(taxon) %>%
+  unique()
+
+taxa_wide <- taxa_long %>%
+  filter(taxon %in% selected_taxa) %>%
+  select(subject_id, side, tp, taxon, value) %>%
+  pivot_wider(names_from = c(taxon, tp), values_from = value, names_sep = "_")
+
+## Age group and stability group
+demographics <- sample_meta %>% distinct(subject_id, side, age, age_g)
+stability_groups <- readRDS(here("results", "metadata.withgrp.Apr15.RDS")) %>%
+  ungroup() %>%
+  distinct(subject_id, side, status)
+
+cov_data <- physio_wide %>%
+  inner_join(alpha_wide, by = c("subject_id", "side")) %>%
+  left_join(demographics, by = c("subject_id", "side")) %>%
+  left_join(taxa_wide, by = c("subject_id", "side")) %>%
+  left_join(stability_groups, by = c("subject_id", "side"))
+
+stopifnot(nrow(cov_data) == 72, !anyNA(cov_data$status))
+cat("Taxa:", selected_taxa, sep = "\n  ")
+```
+
+# Recovery events and times
+
+Recovered subject/sides and non-responders are events (1); non-recovered and
+partially recovered subject/sides are censored (0) at 72 h. Non-responders are
+given a recovery time of 1 h. The recovery time points are converted to hours
+with the same times as the measurements (`time_mapping`). Microbiome
+subject/sides that did not recover are censored at 72 h.
+
+```{r recovery-events}
+recovery_event <- function(status) {
+  case_when(
+    status == "Recovered" ~ 1,
+    status == "Non-recovered" ~ 0,
+    status == "Non-responders" ~ 1,
+    status == "Partially recovered" ~ 0
+  )
+}
+
+recovery_time <- function(status, time) {
+  hours <- case_when(
+    status == "Partially recovered" ~ 72,
+    status == "Non-responders" ~ 1,
+    status == "Non-recovered" ~ 72,
+    TRUE ~ unname(time_mapping[time])
+  )
+  hours
+}
+
+rec_events <- physio_rec %>%
+  mutate(
+    tewl_event = recovery_event(tewl_recovery_status),
+    hydration_event = recovery_event(hydration_recovery_status),
+    sc_event = recovery_event(sc_recovery_status),
+    tewl_time = recovery_time(tewl_recovery_status, tewl_recovery_time),
+    hydration_time = recovery_time(hydration_recovery_status, hydration_recovery_time),
+    sc_time = recovery_time(sc_recovery_status, sc_recovery_time)
+  ) %>%
+  left_join(
+    microbiome_rec %>%
+      transmute(
+        subject_id, side,
+        microbiome_BC_event = if_else(rec == "Yes", 1, 0),
+        microbiome_BC_time = if_else(is.na(time_of_rec), 72, as.numeric(time_of_rec))
+      ),
+    by = c("subject_id", "side")
+  ) %>%
+  select(subject_id, side, matches("^(tewl|hydration|sc|microbiome_BC)_(event|time)$"))
+
+stopifnot(!anyNA(rec_events))
+
+r_df <- rec_events %>%
+  left_join(cov_data, by = c("subject_id", "side")) %>%
+  mutate(
+    status = as.factor(status),
+    age_g = factor(age_g, levels = c("Young", "Old")),
+    side = factor(side, levels = c("Ventral", "Dorsal")),
+    subject_side_id = paste(subject_id, side, sep = "_")
+  ) %>%
+  select(-starts_with("simpson"))
+```
+
+```{r recovery-summary}
+rec_events %>%
+  pivot_longer(-c(subject_id, side), names_to = c("outcome", ".value"),
+               names_pattern = "(.*)_(event|time)") %>%
+  count(outcome, event, time, name = "n_subject_sides") %>%
+  DT::datatable(caption = "Recovery events and times (h) used in the models",
+                rownames = FALSE)
+```
+
+# Cox models
+
+```{r cox-covariates}
+tv_cov_prefixes <- c(
+  "tewl", "hydration", "sc", "richness", "shannon",
+  "Cutibacterium_acnes", "Moraxella_osloensis", "Micrococcus_luteus", "Dermacoccus_sp._PAMC28757",
+  "Cutibacterium_modestum", "Malassezia_arunalokei",
+  "Staphylococcus_hominis", "Malassezia_restricta", "Malassezia_globosa"
+)
+numeric_fixed_features <- c()
+categorical_fixed_features <- c("age_g", "side", "status")
+```
+
+```{r cox-models}
+tewl_results <- analyze_recovery_outcome(
+  data = r_df,
+  time_map = time_mapping,
+  time_varying_cov_prefixes = tv_cov_prefixes,
+  outcome_status_col = "tewl_event",
+  outcome_time_col = "tewl_time",
+  outcome_label = "TEWL_Recovery",
+  fixed_numeric_cols = numeric_fixed_features,
+  fixed_categorical_cols = categorical_fixed_features,
+  binary_factor_cols = c("microbiome_BC_event", "hydration_event", "sc_event"),
+  cluster_by_subject = cox_cluster_by_subject
+)
+
+hydration_results <- analyze_recovery_outcome(
+  data = r_df,
+  time_map = time_mapping,
+  time_varying_cov_prefixes = c(tv_cov_prefixes, "microbiome_BC_event", "sc_event", "tewl_event"),
+  outcome_status_col = "hydration_event",
+  outcome_time_col = "hydration_time",
+  outcome_label = "Hydration_Recovery",
+  fixed_numeric_cols = numeric_fixed_features,
+  fixed_categorical_cols = categorical_fixed_features,
+  binary_factor_cols = c("microbiome_BC_event", "sc_event", "tewl_event"),
+  cluster_by_subject = cox_cluster_by_subject
+)
+
+sc_results <- analyze_recovery_outcome(
+  data = r_df,
+  time_map = time_mapping,
+  time_varying_cov_prefixes = c(tv_cov_prefixes, "microbiome_BC_event", "hydration_event", "tewl_event"),
+  outcome_status_col = "sc_event",
+  outcome_time_col = "sc_time",
+  outcome_label = "SC_Recovery",
+  fixed_numeric_cols = numeric_fixed_features,
+  fixed_categorical_cols = categorical_fixed_features,
+  binary_factor_cols = c("microbiome_BC_event", "hydration_event", "tewl_event"),
+  cluster_by_subject = cox_cluster_by_subject
+)
+
+micro_results <- analyze_recovery_outcome(
+  data = r_df,
+  time_map = time_mapping,
+  time_varying_cov_prefixes = c(tv_cov_prefixes, "sc_event", "hydration_event", "tewl_event"),
+  outcome_status_col = "microbiome_BC_event",
+  outcome_time_col = "microbiome_BC_time",
+  outcome_label = "Microbiome_Recovery",
+  fixed_numeric_cols = numeric_fixed_features,
+  fixed_categorical_cols = categorical_fixed_features,
+  binary_factor_cols = c("sc_event", "hydration_event", "tewl_event"),
+  cluster_by_subject = cox_cluster_by_subject
+)
+
+cox_models <- list(
+  tewl = tewl_results,
+  hydration = hydration_results,
+  SC = sc_results,
+  microbiome = micro_results
+)
+```
+
+# Results
+
+FDR correction (Benjamini-Hochberg) is applied within each model.
+
+```{r cox-results}
+cox_all <- map_dfr(names(cox_models), function(p) {
+  get_coxph_summary_df(cox_models[[p]]$ph_test_final_model) %>%
+    mutate(p_adj = p.adjust(P_value, method = "fdr"), param = p)
+})
+
+cox_all %>%
+  DT::datatable(caption = "Hazard ratios for all covariates", rownames = FALSE,
+                filter = "top") %>%
+  DT::formatSignif(columns = c("Hazard_Ratio", "Lower_CI_95", "Upper_CI_95",
+                               "Coefficient", "Std.Error", "Z_value", "P_value", "p_adj"),
+                   digits = 3)
+```
+
+```{r ph-tests}
+imap_dfr(cox_models, function(res, outcome) {
+  if (is.null(res$ph_test_initial)) {
+    return(tibble(param = outcome, term = "not tested (singular)", chisq = NA, df = NA, p = NA))
+  }
+  as.data.frame(res$ph_test_initial$table) %>%
+    rownames_to_column("term") %>%
+    mutate(param = outcome, .before = 1)
+}) %>%
+  DT::datatable(caption = "Proportional hazards test (cox.zph)", rownames = FALSE) %>%
+  DT::formatSignif(columns = c("chisq", "p"), digits = 3)
+```
+
+```{r concordance}
+all_conc <- data.frame(
+  microbiome = micro_results$ph_test_final_model$concordance[6],
+  sc = sc_results$ph_test_final_model$concordance[6],
+  tewl = tewl_results$ph_test_final_model$concordance[6],
+  hydration = hydration_results$ph_test_final_model$concordance[6]
+) %>%
+  reshape2::melt() %>%
+  mutate(param = "concordance")
+
+all_conc %>%
+  DT::datatable(caption = "Concordance of each model", rownames = FALSE) %>%
+  DT::formatRound(columns = "value", digits = 3)
+```
+
+# Figure 5: alluvial plot
+
+Covariates with p < 0.05 link to the recovery outcome they predict. The width
+of each flow is the hazard ratio (HR); green flows speed recovery (HR > 1) and
+red flows slow it (HR < 1). Flows marked * also pass FDR < 0.05.
+
+```{r fig5-data}
+covariate_short_name <- function(covariate) {
+  x <- str_remove(covariate, "_meas$")
+  case_when(
+    str_detect(x, "^status") ~ group_labels[str_remove(x, "^status")],
+    x == "age_gOld" ~ "Old",
+    x == "sideVentral" ~ "Ventral",
+    x == "tewl" ~ "TEWL",
+    x == "hydration" ~ "Hydration",
+    x == "sc" ~ "SC",
+    x == "richness" ~ "Richness",
+    x == "shannon" ~ "Shannon",
+    str_detect(x, "_event$") ~ paste(
+      c(tewl = "TEWL", hydration = "Hydration", sc = "SC", microbiome_BC = "Microbiome")[str_remove(x, "_event$")],
+      "(recovered)"
+    ),
+    TRUE ~ str_replace(str_replace_all(x, "_", " "), "^(\\w)\\w* ", "\\1. ")
+  )
+}
+
+covariate_category <- function(covariate) {
+  case_when(
+    str_detect(covariate, "^tewl") ~ "TEWL",
+    str_detect(covariate, "^hydration") ~ "Hydration",
+    str_detect(covariate, "^sc_") ~ "SC",
+    str_detect(covariate, "^age_g") ~ "Age group",
+    str_detect(covariate, "^side") ~ "Side",
+    TRUE ~ "Microbial"
+  )
+}
+
+# Order of the microbial covariates in the plot
+# (reverse alphabetical order of the original covariate / group names)
+group_sort_names <- c(
+  "status2" = "Adaptive Stability", "status3" = "Recovered-HS", "status4" = "Recovered-LS",
+  "status5" = "Reduced Stability", "status6" = "Low Stability (LS)"
+)
+
+outcome_labels <- c(
+  "SC" = "SC recovery", "hydration" = "Hydration recovery",
+  "tewl" = "TEWL recovery", "microbiome" = "Microbiome recovery"
+)
+category_order <- c("TEWL", "Hydration", "SC", "Microbial", "Age group", "Side")
+
+cox_for_network <- cox_all %>%
+  filter(P_value < 0.05) %>%
+  # Drop coefficients that could not be estimated (e.g. a group with no recovery events):
+  # they show HR = 0 or infinite with a zero-width CI and an artefactual p = 0
+  filter(Hazard_Ratio > 1e-6, is.finite(Hazard_Ratio), Upper_CI_95 > Lower_CI_95) %>%
+  mutate(
+    Covariate_shorten = covariate_short_name(Covariate),
+    Category_of_covariate = factor(covariate_category(Covariate), levels = category_order),
+    sort_name = tolower(coalesce(group_sort_names[Covariate], Covariate)),
+    Outcome = factor(outcome_labels[param], levels = outcome_labels),
+    HR_direction = if_else(Hazard_Ratio > 1, "HR > 1", "HR < 1"),
+    fdr_star = if_else(p_adj < 0.05, "*", "")
+  ) %>%
+  arrange(Category_of_covariate, desc(sort_name)) %>%
+  mutate(Covariate_shorten = fct_inorder(Covariate_shorten))
+
+cox_for_network %>%
+  select(Covariate, Covariate_shorten, Category_of_covariate, Outcome,
+         Hazard_Ratio, Lower_CI_95, Upper_CI_95, P_value, p_adj) %>%
+  DT::datatable(caption = "Figure 5: covariates with p < 0.05", rownames = FALSE) %>%
+  DT::formatSignif(columns = c("Hazard_Ratio", "Lower_CI_95", "Upper_CI_95", "P_value", "p_adj"),
+                   digits = 3)
+```
+
+```{r fig5-build}
+category_colours <- c(
+  "TEWL" = "#D3D3D3", "Hydration" = "#F5C6AA", "SC" = "#EBC9EB",
+  "Microbial" = "#FFF7B3", "Age group" = "#DDE9F5", "Side" = "#DDE9F5"
+)
+stratum_colours <- c(
+  setNames(category_colours[as.character(cox_for_network$Category_of_covariate)],
+           cox_for_network$Covariate_shorten),
+  "SC recovery" = "#EBC9EB", "Hydration recovery" = "#F5C6AA",
+  "TEWL recovery" = "#D3D3D3", "Microbiome recovery" = "#FFF7B3"
+)
+stratum_colours <- stratum_colours[!duplicated(names(stratum_colours))]
+
+alluvialplot <- ggplot(
+  cox_for_network,
+  aes(axis1 = Covariate_shorten, axis2 = Outcome, y = Hazard_Ratio)
+) +
+  geom_alluvium(aes(fill = HR_direction), width = 1/4, alpha = 0.7, knot.pos = 0.4) +
+  geom_stratum(aes(fill = after_stat(stratum)), width = 1/4, color = "black") +
+  geom_text(stat = "stratum", aes(label = after_stat(stratum)), size = 3.5, fontface = "bold") +
+  geom_text(
+    stat = "alluvium",
+    aes(label = stage(fdr_star, after_stat = ifelse(x == 1, label, ""))),
+    hjust = 0, nudge_x = 0.14, size = 5
+  ) +
+  scale_x_discrete(limits = c("Covariate", "Outcome"), expand = c(0.05, 0.05)) +
+  scale_fill_manual(
+    values = c("HR < 1" = "#CC0000", "HR > 1" = "#008000", stratum_colours),
+    breaks = c("HR < 1", "HR > 1"),
+    name = "Hazard ratio"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(size = 14, face = "bold"),
+    axis.text.y = element_blank(),
+    axis.title = element_blank(),
+    panel.grid = element_blank(),
+    legend.position = "bottom"
+  )
+
+makeedtiableppt(alluvialplot, "fig5_alluvialplot.pptx", width = 10, height = 13)
+template_to_save(alluvialplot, "fig5_alluvialplot.png", width = 25, height = 33)
+```
+
+# Other plots
+
+Heatmap of the hazard ratios (p < 0.05) and the concordance of each model.
+
+```{r other-build}
+bl <- rev(colorRampPalette(c("navy", "royalblue", "lightskyblue"))(15))
+re <- rev(colorRampPalette(c("mistyrose", "red2", "darkred"))(15))
+
+plot_heatmap_df <- cox_for_network %>%
+  mutate(
+    stars = case_when(
+      p_adj < 0.001 ~ "***",
+      p_adj < 0.01 ~ "**",
+      p_adj < 0.05 ~ "*",
+      TRUE ~ ""
+    ),
+    label_text = sprintf("%.2f", Hazard_Ratio),
+    text_color = ifelse(Hazard_Ratio > 2.0 | Hazard_Ratio < 0.41, "white", "black")
+  )
+
+hm_estimates_rec_all <- ggplot(plot_heatmap_df, aes(x = Covariate_shorten, y = Outcome, fill = Hazard_Ratio)) +
+  geom_tile(color = "white", linewidth = 0.5) +
+  geom_text(aes(label = label_text, color = text_color), size = 4) +
+  geom_text(
+    data = filter(plot_heatmap_df, stars != ""),
+    aes(label = stars, color = text_color),
+    size = 5, nudge_y = 0.25
+  ) +
+  scale_fill_gradientn(
+    colours = c(re, bl),
+    values = rescale(c(min(plot_heatmap_df$Hazard_Ratio), 1, max(plot_heatmap_df$Hazard_Ratio))),
+    oob = scales::squish
+  ) +
+  scale_color_identity() +
+  labs(x = "Covariate", y = "Recovery outcome") +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5),
+        legend.position = "none")
+
+all_conc_image <- ggplot(all_conc, aes(fill = round(value, 2), x = param, y = variable)) +
+  geom_tile(color = "white", linewidth = 0.5) +
+  geom_text(aes(label = round(value, 2),
+                color = ifelse(abs(value) > 0.8, "white", "black")), size = 6) +
+  scale_color_identity() +
+  scale_fill_gradientn(colours = bl) +
+  theme(legend.position = "none") +
+  xlab("") + ylab("") +
+  coord_flip()
+
+makeedtiableppt(hm_estimates_rec_all, "hm_estimates_rec_all_tvc.pptx", height = 6, width = 10)
+makeedtiableppt(all_conc_image, "all_conc_image.pptx", width = 6, height = 3)
+```
+
+# Figures
+
+## Figure 5
+
+```{r fig5, fig.width=10, fig.height=13}
+alluvialplot
+```
+
+## Other plots
+
+### Hazard ratio heatmap
+
+```{r hm-estimates, fig.width=10, fig.height=5}
+hm_estimates_rec_all
+```
+
+### Model concordance
+
+```{r concordance-plot, fig.width=6, fig.height=3}
+all_conc_image
+```

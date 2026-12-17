@@ -1,0 +1,202 @@
+---
+title: "Supplementary Figures 16-17: Predicting 72 h skin physiology"
+author: "Aarthi Ravikrishnan"
+date: "`r format(Sys.Date(), '%B %d %Y')`"
+output:
+  rmdformats::readthedown
+editor_options:
+  chunk_output_type: console
+---
+
+Machine-learning models predict the T4 (72 h) values of TEWL, hydration and SC
+thickness from earlier physiology and microbiome measurements of the same
+subject/side (72 subject/sides). The workflow follows Supplementary Figure 17;
+the helper functions are in `scripts/ml/ml_functions.R`.
+
+* **Combination**: a random forest ranks all features measured up to T3; every
+  combination (sizes 1-10) of the top 10 features is then fitted (1,023
+  combinations).
+* **Temporal**: models are fitted with every non-empty combination of the four
+  feature categories (microbial, SC, TEWL, hydration), adding time points
+  cumulatively, and with single features.
+
+Every feature set is fitted with linear regression, random forest and gradient
+boosting on the same 80/20 train/test split (seed 100). All values are scaled to
+0-1, so the mean absolute error (MAE) is a fraction of each parameter's range.
+Models with test MAE - training MAE > 0.1 are flagged as at risk of overfitting
+and are not used for the figures.
+
+The models are refitted only if the input tables are in `data/ml/`; otherwise
+the saved results in `results/ml/` are used for the figures.
+
+# Setup
+
+```{r setup, include=TRUE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  cache = FALSE,
+  collapse = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center"
+)
+
+pacman::p_load(tidyverse, here, conflicted, DT)
+pacman::p_load(caret, randomForest, gbm, ggpattern, scales, cowplot, rvg, officer, rmdformats)
+
+## Folders and helper functions
+figsfoldername <- "figs"
+editablepptfname <- "figppts"
+
+for (d in c(figsfoldername, editablepptfname, file.path("results", "ml"))) {
+  dir.create(here(d), recursive = TRUE, showWarnings = FALSE)
+}
+
+source(here("scripts", "fig_theme.R"))
+source(here("scripts", "fig_plot.R"))
+source(here("scripts", "ml", "ml_functions.R"))
+
+conflicted::conflict_prefer_all("dplyr", quiet = TRUE)
+
+set.seed(100)
+
+targets <- c(
+  "TEWL" = "tewl_mean_T4",
+  "SC" = "sc_thickness_mean_T4",
+  "Hydration" = "hydration_mean_T4"
+)
+result_prefix <- c("TEWL" = "tewl", "SC" = "sc", "Hydration" = "hydration")
+```
+
+# Input data
+
+`wide_df_with_org.csv` has one row per subject/side with the physiology
+measurements and taxon abundances at each time point (made in
+`machine_learning_model_tries.Rmd`, kept in `scripts/ml/original/`).
+`wide_df_alphaparam.csv` adds richness, Shannon and Simpson diversity per time
+point.
+
+```{r inputs}
+input_files <- c(
+  here("data", "ml", "wide_df_with_org.csv"),
+  here("data", "ml", "wide_df_alphaparam.csv")
+)
+run_models <- all(file.exists(input_files))
+if (!run_models) message("Input tables not found in data/ml/; using the saved results in results/ml/")
+```
+
+```{r feature-table, eval=run_models}
+wide_df_unnorm <- prepare_wide_table(
+  read.csv(input_files[1]),
+  read.csv(input_files[2])
+)
+
+# Combination strategy: original column names
+wide_df_combination <- wide_df_unnorm %>%
+  min_max_scale() %>%
+  mutate(age_g = as.factor(age_g), side = as.factor(side))
+
+# Temporal strategy: taxa and alpha diversity grouped as "microbial"
+wide_df_temporal <- wide_df_unnorm %>%
+  add_microbial_prefix() %>%
+  mutate(age_g = as.factor(age_g), side = as.factor(side)) %>%
+  min_max_scale()
+
+# Features considered for the Combination strategy
+feature_type_patterns <- c(
+  "tewl_mean", "hydration_mean", "elasticity_mean", "sc_thickness",
+  "Staphylococcus_hominis", "Corynebacterium_kefirresidentii", "Cutibacterium_modestum",
+  "Malassezia_restricta", "Dermacoccus_sp._PAMC28757", "Micrococcus_luteus",
+  "Brevundimonas_sp._PAMC22021", "Xanthomonas_campestris", "Dermacoccus_nishinomiyaensis",
+  "Malassezia_japonica", "Rhodococcus_sp._PBTS_1", "Enterobacter_cloacae",
+  "Kocuria_rhizophila", "Staphylococcus_epidermidis", "Moraxella_osloensis",
+  "Cutibacterium_acnes", "richness", "shannon", "simpson"
+)
+
+cat("Samples:", nrow(wide_df_combination), "\n")
+```
+
+# Combination strategy
+
+```{r combination-models, eval=run_models}
+for (p in names(targets)) {
+  combo <- run_combination_analysis(targets[[p]], wide_df_combination, feature_type_patterns)
+  write.csv(combo$results, here("results", "ml", paste0(result_prefix[[p]], "_combo_1.csv")), quote = TRUE)
+  write.csv(combo$top_features, here("results", "ml", paste0("top_10_features_", result_prefix[[p]], ".csv")))
+}
+```
+
+# Temporal strategy
+
+The parameters are run in this order (SC, hydration, TEWL) in one session, as in
+the original analysis, because the single-feature random-forest and
+gradient-boosting fits continue the random-number stream.
+
+```{r temporal-models, eval=run_models}
+for (p in c("SC", "Hydration", "TEWL")) {
+  temporal <- run_temporal_analysis(targets[[p]], wide_df_temporal)
+  write.csv(temporal, here("results", "ml", paste0(result_prefix[[p]], "_incremental.csv")))
+}
+```
+
+# Results
+
+```{r load-results}
+ml_results <- map(names(targets), function(p) {
+  list(
+    combo = read.csv(here("results", "ml", paste0(result_prefix[[p]], "_combo_1.csv"))),
+    temporal = read.csv(here("results", "ml", paste0(result_prefix[[p]], "_incremental.csv")))
+  )
+})
+names(ml_results) <- names(targets)
+
+top5 <- map_dfr(names(targets), function(p) {
+  top5_models(p, ml_results[[p]]$combo, ml_results[[p]]$temporal)
+})
+
+top5 %>%
+  select(param, method, label, Method, Num_Features, percentMAE, features) %>%
+  DT::datatable(caption = "Supplementary Figure 16: top 5 models per parameter and strategy") %>%
+  DT::formatRound(columns = "percentMAE", digits = 2)
+```
+
+```{r supp16-build}
+fill_colours <- scales::alpha(color.list.more, alpha = 0.5)
+
+supp16_plots <- map(names(targets), function(p) {
+  plot_top5(
+    top5 %>% filter(param == p),
+    title = paste0("T4 prediction (", p, ") - Top 5 models"),
+    fill_colours = fill_colours
+  )
+})
+names(supp16_plots) <- names(targets)
+
+for (p in names(targets)) {
+  makeedtiableppt(
+    supp16_plots[[p]],
+    paste0(result_prefix[[p]], "_incremental_combined.pptx"),
+    width = 12, height = 6
+  )
+}
+```
+
+# Figures
+
+## Supplementary Figure 16A: TEWL
+
+```{r supp16a, fig.width=12, fig.height=5}
+supp16_plots[["TEWL"]]
+```
+
+## Supplementary Figure 16B: SC thickness
+
+```{r supp16b, fig.width=12, fig.height=5}
+supp16_plots[["SC"]]
+```
+
+## Supplementary Figure 16C: Hydration
+
+```{r supp16c, fig.width=12, fig.height=5}
+supp16_plots[["Hydration"]]
+```

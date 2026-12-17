@@ -1,0 +1,936 @@
+---
+title: "Figure 3 and Supplementary Figures 5, 6B and 9: Skin microbiome"
+author: "Aarthi Ravikrishnan"
+date: "`r format(Sys.Date(), '%B %d %Y')`"
+output:
+  rmdformats::readthedown
+editor_options:
+  chunk_output_type: console
+---
+
+Baseline skin microbiome (Figure 3A, Supplementary Figures 5 and 6B), its
+perturbation by tape stripping (Figure 3B), recovery of alpha diversity
+(Figure 3C, Supplementary Figure 9), taxa that change after tape stripping
+(Figure 3D) and Bray-Curtis recovery (Figure 3E).
+
+T0-Pre = before tape stripping; T0-Post = immediately after tape stripping.
+
+# Setup
+
+```{r setup, include=TRUE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  cache = FALSE,
+  collapse = TRUE,
+  warning = FALSE,
+  message = FALSE
+)
+
+## Bioconductor packages (metagenomeSeq) are installed through BiocManager
+if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
+
+## General operations
+pacman::p_load(
+  tidyverse, magrittr, reshape2, scales, ggpubr,
+  conflicted, here, ggh4x, DT
+)
+
+## Stats, microbiome and figure export
+pacman::p_load(rstatix, vegan, metagenomeSeq, lme4, lmerTest, cowplot, rvg, officer, rmdformats)
+
+## Seed
+set.seed(100)
+
+## Folders and helper functions
+figsfoldername <- "figs"
+editablepptfname <- "figppts"
+
+for (d in c(figsfoldername, editablepptfname)) {
+  dir.create(here(d), recursive = TRUE, showWarnings = FALSE)
+}
+
+source(here("scripts", "fig_theme.R"))
+source(here("scripts", "aux_functions_data_analysis.R")) # alpha diversity, PCoA, CSS
+source(here("scripts", "fig_plot.R"))
+source(here("scripts", "aux_baseline_plot.R")) # comparisons, generate_plot()
+
+## Conflict management (set after all packages and helper scripts are loaded,
+## so that packages attached by the helpers cannot create new conflicts)
+conflicted::conflict_prefer_all("dplyr", quiet = TRUE)
+conflict_prefer("filter", "dplyr")
+conflict_prefer("select", "dplyr")
+conflict_prefer("rename", "dplyr")
+conflict_prefer("count", "dplyr")
+conflict_prefer("extract", "magrittr")
+conflicts_prefer(stats::as.dist)
+conflicts_prefer(dplyr::left_join)
+conflicts_prefer(tidyr::expand)
+conflicts_prefer(dplyr::first)
+conflicts_prefer(lmerTest::lmer)
+```
+
+# Load data
+
+```{r load-data}
+# Microbiome profiles and metadata
+load(file = here("data", "taxa_lvmh_all.RData"))
+load(file = here("data", "metadata_final.Rdata"))
+
+# Colours for this figure (Old first, so it is listed first in legends)
+agegcol <- c("Old" = "#009FB3", "Young" = "#C05E4F")
+sampletypecol <- c("Dorsal" = "#00A600", "Ventral" = "#F98400")
+```
+
+# Baseline alpha diversity (T0-Pre)
+
+Figure 3A (Richness) and Supplementary Figure 5 (Simpson, Shannon, Evenness).
+
+```{r microbiome-alpha-stats}
+alpha <- getalphadiv(tax.s.profile.bracken.fil.renorm, metadata_all_final)
+
+all_in_one <- alpha$all_alpha %>%
+  select(c(subject_id, richness, shannon, simpson, evenness, side, age_g, timepoints)) %>%
+  filter(!is.na(side)) %>%
+  melt()
+
+all_in_one <- all_in_one %>%
+  mutate(
+    label_reorder = factor(
+      timepoints,
+      levels = c("T0-Pre", "T0-Post", "T1", "T2", "T3", "T4")
+    )
+  )
+
+baseline_alpha <- all_in_one %>% filter(timepoints == "T0-Pre")
+baseline_alpha %<>% rename(age_group = age_g)
+baseline_alpha$Group <- interaction(baseline_alpha$age_g, baseline_alpha$side, sep = "_")
+
+# Same age group, Dorsal vs Ventral: paired on subject (complete pairs only).
+# All other comparisons are between different subjects: unpaired Wilcoxon rank-sum.
+wilcox_alpha <- function(df, g1, g2) {
+  a <- df %>% filter(Group == g1)
+  b <- df %>% filter(Group == g2)
+
+  if (sub("_.*", "", g1) == sub("_.*", "", g2)) {
+    m <- inner_join(
+      a %>% select(subject_id, x = value),
+      b %>% select(subject_id, y = value),
+      by = "subject_id"
+    ) %>%
+      drop_na()
+    x <- m$x
+    y <- m$y
+    paired <- TRUE
+  } else {
+    x <- a$value[!is.na(a$value)]
+    y <- b$value[!is.na(b$value)]
+    paired <- FALSE
+  }
+
+  tibble(
+    .y. = "value", group1 = g1, group2 = g2,
+    n1 = length(x), n2 = length(y),
+    statistic = unname(wilcox.test(x, y, paired = paired)$statistic),
+    p = wilcox.test(x, y, paired = paired)$p.value
+  )
+}
+
+stat.test.micrbiome <- baseline_alpha %>%
+  group_by(variable) %>%
+  group_modify(~ map_dfr(comparisons, function(cc) wilcox_alpha(.x, cc[1], cc[2]))) %>%
+  ungroup() %>%
+  rstatix::adjust_pvalue(method = "fdr") %>%
+  rstatix::add_significance("p.adj")
+
+ymax_per_variable <- baseline_alpha %>%
+  group_by(side, variable, age_group) %>%
+  summarise(ymax = max(value, na.rm = TRUE)) %>%
+  mutate(y.position = ymax + 3 + 0.2 * (row_number() - 1))
+
+stat.test.micrbiome <- stat.test.micrbiome %>%
+  separate(group1, into = c("age_group", "side"), remove = FALSE) %>%
+  left_join(ymax_per_variable, by = c("age_group", "side", "variable"))
+
+# Test results
+stat.test.micrbiome %>%
+  select(any_of(c(
+    "variable", "group1", "group2", "n1", "n2", "statistic", "p", "p.adj", "p.adj.signif"
+  ))) %>%
+  DT::datatable() %>%
+  DT::formatSignif(columns = c("p", "p.adj"), digits = 3)
+```
+
+```{r microbiome-alpha-plots}
+richness_plot <- generate_plot(
+  stat.test = stat.test.micrbiome,
+  mdf_mean_com = baseline_alpha,
+  agegcol = agegcol,
+  variable_name = "richness"
+)
+
+shannon_plot <- generate_plot(
+  stat.test = stat.test.micrbiome,
+  mdf_mean_com = baseline_alpha,
+  agegcol = agegcol,
+  variable_name = "shannon"
+)
+
+simpson_plot <- generate_plot(
+  stat.test = stat.test.micrbiome,
+  mdf_mean_com = baseline_alpha,
+  agegcol = agegcol,
+  variable_name = "simpson"
+)
+
+evenness_plot <- generate_plot(
+  stat.test = stat.test.micrbiome,
+  mdf_mean_com = baseline_alpha,
+  agegcol = agegcol,
+  variable_name = "evenness"
+)
+```
+
+## Figure 3A
+
+```{r fig3a-richness}
+richness_plot
+
+makeedtiableppt(richness_plot, "fig3a_richness.pptx", width = 3, height = 3)
+```
+
+## Supplementary Figure 5
+
+```{r supp5-alpha-grid}
+microbiome_grid <- plot_grid(simpson_plot, shannon_plot, evenness_plot, ncol = 3)
+
+microbiome_grid
+
+makeedtiableppt(microbiome_grid, "supp5_alpha_baseline.pptx", width = 8, height = 3)
+```
+
+# Figure 3B: Perturbation of alpha diversity
+
+## Heatmap: fold change (T0-Post / T0-Pre)
+
+```{r heatmap-alpha-fc}
+  # Blank controls have no side/subject and would create duplicate rows
+alpha_fc <- alpha$all_alpha %>%
+  filter(!is.na(side), age_g != "Blank") %>%
+  filter(timepoints == "T0-Pre" | timepoints == "T0-Post") %>%
+  select(
+    subject_id, side, age_g, timepoints,
+    richness, shannon, simpson, evenness
+  ) %>%
+  pivot_wider(
+    names_from = timepoints,
+    values_from = c(richness, shannon, simpson, evenness)
+  ) %>%
+  mutate(
+    ratio_richness = `richness_T0-Post` / `richness_T0-Pre`,
+    ratio_shannon = `shannon_T0-Post` / `shannon_T0-Pre`,
+    ratio_simpson = `simpson_T0-Post` / `simpson_T0-Pre`,
+    ratio_evenness = `evenness_T0-Post` / `evenness_T0-Pre`
+  ) %>%
+  dplyr::select(age_g, side, starts_with("ratio")) %>%
+  melt() %>%
+  group_by(age_g, side, variable) %>%
+  summarise(log2FC = mean(value)) %>% # column keeps the name log2FC; values are not log2
+  mutate(
+    variable1 = case_when(
+      variable == "ratio_richness" ~ "Richness",
+      variable == "ratio_shannon" ~ "Shannon",
+      variable == "ratio_simpson" ~ "Simpson",
+      variable == "ratio_evenness" ~ "Evenness"
+    )
+  ) %>%
+  filter(variable1 %in% c("Richness", "Shannon", "Simpson"))
+
+alpha_fc$variable1 <- factor(
+  alpha_fc$variable1,
+  levels = c("Simpson", "Shannon", "Richness")
+)
+
+hmap_alpha_fc <- ggplot(
+  alpha_fc,
+  aes(x = side, y = variable1, fill = log2FC, label = log2FC)
+) +
+  geom_tile(color = "white", linewidth = 0.8) +
+  ggh4x::facet_grid2(~age_g, independent = "none", scales = "free") +
+  scale_fill_distiller(palette = "Blues", direction = 1) +
+  labs(title = "", x = "Side", y = "Feature") +
+  geom_text(aes(label = round(log2FC, 2)), size = 6) +
+  theme_classic() +
+  theme(
+    strip.text = element_text(size = 12, face = "bold"),
+    axis.title = element_text(size = 12),
+    axis.text = element_text(size = 12),
+    legend.title = element_text(size = 14),
+    legend.text = element_text(size = 14),
+    legend.position = "none",
+    plot.margin = margin(0, 0, 0, 0)
+  ) +
+  xlab("") +
+  ylab("")
+
+# Values shown in the heatmap
+alpha_fc %>%
+  ungroup() %>%
+  select(age_g, side, variable1, fold_change = log2FC) %>%
+  DT::datatable() %>%
+  DT::formatRound(columns = "fold_change", digits = 2)
+
+hmap_alpha_fc
+
+makeedtiableppt(hmap_alpha_fc, "fig3b_alpha_fold_change_heatmap.pptx", height = 3, width = 4.3)
+```
+
+# Figure 3C and Supplementary Figure 9: Alpha diversity recovery
+
+Fold change of each alpha diversity metric relative to T0-Pre. Age groups are
+compared at each time point with a Wilcoxon rank-sum test (FDR-adjusted within
+side), shown as "#". The function also prints the age x time interaction p-value
+of a linear mixed model for each side.
+
+```{r recovery-trajectory-function}
+# Statistics of each call are kept here so they can be shown as tables
+recovery_stats <- list()
+
+plot_recovery_trajectory <- function(data,
+                                     metric_col,
+                                     color_palette,
+                                     band = c(0.9, 1.1),
+                                     param_name = "Richness",
+                                     y_label = "Relative Value") {
+  # 1. Normalise each subject/side to its own T0-Pre value
+  df_norm <- data %>%
+    dplyr::select(age_g, side, subject_id, timepoints, metric_val = {{ metric_col }}) %>%
+    group_by(age_g, side, subject_id) %>%
+    mutate(
+      value_T0 = metric_val[timepoints == "T0-Pre"][1],
+      ratio_T0 = metric_val / value_T0
+    ) %>%
+    ungroup() %>%
+    filter(!is.na(side)) %>%
+    filter(timepoints != "T0-Pre")
+
+  # 2. Linear mixed model per side: does the trajectory differ between age groups?
+  for (s in unique(df_norm$side)) {
+    df_side <- df_norm %>% filter(side == s)
+
+    tryCatch(
+      {
+        model <- lmer(ratio_T0 ~ age_g * timepoints + (1 | subject_id), data = df_side)
+        interaction_p <- anova(model)["age_g:timepoints", "Pr(>F)"]
+        cat(paste0(
+          "SIDE: ", s, " | Trajectory Difference P-value: ",
+          signif(interaction_p, 4), "\n"
+        ))
+      },
+      error = function(e) cat(paste("Could not fit model for", s, "\n"))
+    )
+  }
+
+  # 3. Age-group comparison at each side/time point
+  stats_df <- df_norm %>%
+    group_by(side, timepoints) %>%
+    rstatix::wilcox_test(ratio_T0 ~ age_g) %>%
+    group_by(side) %>%
+    mutate(
+      p.adj = p.adjust(p, method = "fdr"),
+      sig_age = case_when(
+        p.adj < 0.001 ~ "###",
+        p.adj < 0.01 ~ "##",
+        p.adj < 0.05 ~ "#",
+        p < 0.05 ~ "#^",
+        TRUE ~ ""
+      )
+    )
+
+  recovery_stats[[param_name]] <<- stats_df
+
+  # 4. Medians for the trend lines
+  median_df <- df_norm %>%
+    group_by(side, age_g, timepoints) %>%
+    summarise(median_value = median(ratio_T0, na.rm = TRUE), .groups = "drop")
+
+  lower_band <- band[1]
+  upper_band <- band[2]
+
+  # 5. Plot
+  df_norm$paramname <- param_name
+
+  ggplot(df_norm, aes(x = timepoints, y = ratio_T0, color = age_g)) +
+    geom_rect(
+      aes(xmin = -Inf, xmax = Inf, ymin = lower_band, ymax = upper_band),
+      fill = "grey80",
+      alpha = 0.3,
+      inherit.aes = FALSE
+    ) +
+    geom_boxplot(width = 0.9, outliers = FALSE, alpha = 0.95) +
+    geom_point(position = position_jitterdodge()) +
+    facet_grid(paramname ~ side) +
+    labs(x = "Timepoint", y = y_label) +
+    scale_color_manual(values = color_palette) +
+    theme_bw() +
+    theme(
+      strip.text = element_text(size = 12, face = "bold"),
+      axis.title = element_text(size = 12),
+      axis.text = element_text(size = 12),
+      legend.title = element_text(size = 14),
+      legend.text = element_text(size = 14),
+      legend.position = "none",
+      strip.background = element_rect(fill = "white"),
+      plot.margin = margin(0, 0, 0, 0)
+    ) +
+    scale_x_discrete(
+      labels = c(
+        "T0-Post" = "0h-Post", "T1" = "6h",
+        "T2" = "24h", "T3" = "48h", "T4" = "72h"
+      )
+    ) +
+    geom_text(
+      data = stats_df,
+      aes(x = timepoints, y = 1, label = sig_age, color = "black"),
+      size = 4.5,
+      position = position_dodge(width = 0.7),
+      show.legend = FALSE,
+      inherit.aes = FALSE
+    ) +
+    geom_line(
+      data = median_df,
+      aes(x = timepoints, y = median_value, group = age_g, color = age_g),
+      linewidth = 1,
+      position = position_dodge(width = 0.7)
+    ) +
+    scale_color_manual(values = color_palette)
+}
+```
+
+## Figure 3C: Richness
+
+```{r fig3c-richness-recovery}
+richness_tsnts <- plot_recovery_trajectory(
+  data = alpha$all_alpha,
+  metric_col = richness,
+  color_palette = agegcol,
+  y_label = "Fold change",
+  band = c(0.9, 1.1),
+  param_name = "Richness"
+) +
+  coord_cartesian(ylim = c(0, 2.5)) +
+  theme(legend.position = "none") +
+  labs(color = "Age group")
+
+richness_tsnts
+
+makeedtiableppt(richness_tsnts, "richness_tsnts_new_woleg.pptx", width = 6, height = 3)
+
+recovery_stats[["Richness"]] %>%
+  ungroup() %>%
+  select(any_of(c("side", "timepoints", "n1", "n2", "statistic", "p", "p.adj", "sig_age"))) %>%
+  DT::datatable() %>%
+  DT::formatSignif(columns = c("p", "p.adj"), digits = 3)
+```
+
+## Supplementary Figure 9: Shannon, Simpson, Evenness
+
+```{r supp9-shannon-recovery}
+shannon_tsnts <- plot_recovery_trajectory(
+  data = alpha$all_alpha,
+  metric_col = shannon,
+  color_palette = agegcol,
+  y_label = "Fold change",
+  band = c(0.9, 1.1),
+  param_name = "Shannon"
+) +
+  coord_cartesian(ylim = c(0, 2.25))
+
+shannon_tsnts
+
+makeedtiableppt(shannon_tsnts, "shannon_tsnts_new.pptx", width = 6, height = 3)
+
+recovery_stats[["Shannon"]] %>%
+  ungroup() %>%
+  select(any_of(c("side", "timepoints", "n1", "n2", "statistic", "p", "p.adj", "sig_age"))) %>%
+  DT::datatable() %>%
+  DT::formatSignif(columns = c("p", "p.adj"), digits = 3)
+```
+
+```{r supp9-simpson-recovery}
+simpson_tsnts <- plot_recovery_trajectory(
+  data = alpha$all_alpha,
+  metric_col = simpson,
+  color_palette = agegcol,
+  y_label = "Fold change",
+  band = c(0.9, 1.1),
+  param_name = "Simpson"
+) +
+  coord_cartesian(ylim = c(0, 2))
+
+simpson_tsnts
+
+makeedtiableppt(simpson_tsnts, "simpson_tsnts_new.pptx", width = 6, height = 3)
+
+recovery_stats[["Simpson"]] %>%
+  ungroup() %>%
+  select(any_of(c("side", "timepoints", "n1", "n2", "statistic", "p", "p.adj", "sig_age"))) %>%
+  DT::datatable() %>%
+  DT::formatSignif(columns = c("p", "p.adj"), digits = 3)
+```
+
+```{r supp9-evenness-recovery}
+evenness_tsnts <- plot_recovery_trajectory(
+  data = alpha$all_alpha,
+  metric_col = evenness,
+  color_palette = agegcol,
+  y_label = "Fold change",
+  band = c(0.9, 1.1),
+  param_name = "Evenness"
+) +
+  coord_cartesian(ylim = c(0, 2))
+
+evenness_tsnts
+
+makeedtiableppt(evenness_tsnts, "evenness_tsnts_new.pptx", width = 6, height = 3)
+
+recovery_stats[["Evenness"]] %>%
+  ungroup() %>%
+  select(any_of(c("side", "timepoints", "n1", "n2", "statistic", "p", "p.adj", "sig_age"))) %>%
+  DT::datatable() %>%
+  DT::formatSignif(columns = c("p", "p.adj"), digits = 3)
+```
+
+# Supplementary Figure 6B: Baseline PCoA
+
+```{r supp6b-pcoa-baseline}
+# Remove blanks and empty taxa, then CSS-normalise (CSS is not used for skin samples
+# elsewhere)
+tax.s.profile.bracken.fil.woblank <- tax.s.profile.bracken.fil.renorm %>%
+  select(-c(metadata_all_final %>% filter(age_g == "Blank") %>% pull(library_id)))
+
+tax.s.profile.bracken.fil.woblank <-
+  tax.s.profile.bracken.fil.woblank[rowSums(tax.s.profile.bracken.fil.woblank) != 0, ]
+
+tax.s.profile.bracken.fil.woblank.css <- CSSnorm(
+  tax.s.profile.bracken.fil.woblank,
+  logcase = TRUE
+)
+
+# Baseline (T0-Pre) samples only
+tax.s.profile.bracken.fil.woblank.css.to <- tax.s.profile.bracken.fil.woblank.css %>%
+  select(metadata_all_final %>% filter(timepoints == "T0-Pre") %>% pull(library_id))
+
+distmetric <- vegdist(
+  t(as.matrix(tax.s.profile.bracken.fil.woblank.css.to)),
+  method = "bray"
+)
+cmds <- cmdscale(distmetric, k = 3, eig = TRUE)
+eigen <- cmds$eig / sum(cmds$eig) * 100
+cmdvals <- as.data.frame(cmds$points)
+
+dat_merged_all <- cmdvals %>%
+  rownames_to_column("library_id") %>%
+  left_join(metadata_all_final) %>%
+  filter(age_g != "Blank")
+
+pcoa_old_young <- ggplot(dat_merged_all, aes(x = V1, y = V2, colour = age_g, shape = side)) +
+  labs(
+    x = paste0("PCoA1 (", round(eigen[1], 1), "%)"),
+    y = paste0("PCoA2 (", round(eigen[2], 1), "%)")
+  ) +
+  geom_point(size = 4) +
+  scale_color_manual(values = agegcol)
+
+pcoa_old_young
+
+makeedtiableppt(pcoa_old_young, "supp6b_pcoa_baseline.pptx", width = 6, height = 4)
+```
+
+# Figure 3D: Taxa that change after tape stripping
+
+Taxa whose abundance differs from the pre-stress sample (T0-Pre), fitted separately for each
+age group and body site with a linear mixed-effects model (subject as random effect with a
+time slope; contrasts of each time point against T0-Pre with `emmeans`).
+
+* **Taxa tested:** blanks removed; mean relative abundance > 0.1% and non-zero in more than
+  50 of the 108 samples of the group.
+* **Transform:** centred log-ratio, `chemometrics::clr(t(x) + 1)`.
+* **Boxes:** unadjusted p < 0.05 for the contrast against T0-Pre (recomputed from the
+  t statistic and degrees of freedom).
+* **Stars:** FDR < 0.05 (Benjamini-Hochberg across the five time points of each taxon).
+* **Categories:** Early/Emergent (change at T0-Post), Transient (changes at 6-48 h only) and
+  Final (change at 72 h, with or without 6-48 h changes).
+* **Colour:** estimate = T0-Pre minus time point; blue = lower and red = higher after stress.
+
+The metadata are matched to the abundance table by library ID, and the time point in each
+sample ID is checked against the metadata, so every sample is fitted with its own subject and
+time point.
+
+```{r fig3d-setup}
+pacman::p_load(nlme, emmeans)
+source(here("scripts", "Utility_functions_DA.R")) # lme_onlytime()
+
+# nlme and emmeans are attached by the helper: keep dplyr verbs
+conflict_prefer("select", "dplyr")
+conflict_prefer("filter", "dplyr")
+conflict_prefer("collapse", "dplyr")
+
+d3_p_cut <- 0.05 # boxes: unadjusted p
+d3_q_cut <- 0.05 # stars: FDR
+
+d3_tp_levels <- c("T0-Pre", "T0-Post", "T1", "T2", "T3", "T4")
+d3_time_map <- c("T0-Post" = "T0-Post", "T1" = "6h", "T2" = "24h", "T3" = "48h", "T4" = "72h")
+d3_contrasts <- c(
+  "(T0-Pre) - (T0-Post)", "(T0-Pre) - T1", "(T0-Pre) - T2",
+  "(T0-Pre) - T3", "(T0-Pre) - T4"
+)
+```
+
+## Data
+
+```{r fig3d-data}
+d3_blanks <- metadata_all_final %>%
+  ungroup() %>%
+  filter(age_g == "Blank") %>%
+  pull(library_id)
+
+d3_taxa <- tax.s.profile.bracken.fil.renorm[, setdiff(colnames(tax.s.profile.bracken.fil.renorm), d3_blanks)]
+d3_taxa <- d3_taxa[rowSums(d3_taxa) != 0, ]
+
+d3_meta <- metadata_all_final %>%
+  ungroup() %>%
+  filter(age_g %in% c("Old", "Young"), !is.na(side)) %>%
+  transmute(
+    library_id, sample_id, subject_id = as.character(subject_id), age_g, side,
+    timepoints = factor(as.character(timepoints), levels = d3_tp_levels)
+  )
+
+# Check: the time point of every sample agrees with its sample ID
+d3_id_tp <- case_when(
+  grepl("DY0-PRE$", d3_meta$sample_id) ~ "T0-Pre",
+  grepl("DY0-POS$", d3_meta$sample_id) ~ "T0-Post",
+  grepl("DY0\\+6$", d3_meta$sample_id) ~ "T1",
+  grepl("DY1$", d3_meta$sample_id) ~ "T2",
+  grepl("DY2$", d3_meta$sample_id) ~ "T3",
+  grepl("DY3$", d3_meta$sample_id) ~ "T4"
+)
+stopifnot(identical(d3_id_tp, as.character(d3_meta$timepoints)))
+
+d3_meta %>%
+  count(age_g, side, name = "n_samples") %>%
+  DT::datatable(rownames = FALSE, options = list(dom = "t"))
+```
+
+## Linear mixed-effects models
+
+One model per taxon, age group and body site. This step takes several minutes.
+
+```{r fig3d-lme}
+d3_groups <- expand_grid(age_g = c("Old", "Young"), side = c("Dorsal", "Ventral"))
+
+d3_run_group <- function(age, site) {
+  md <- d3_meta %>% filter(age_g == age, side == site)
+
+  # samples in rows, in the same order as md (matched by library ID)
+  ab <- as.data.frame(t(d3_taxa[, md$library_id]))
+  ab <- ab %>% select(which(colMeans(.) > 0.1 & colSums(. != 0) > 50))
+
+  ab_clr <- data.frame(t(chemometrics::clr(t(ab) + 1)), check.names = TRUE)
+  rownames(ab_clr) <- rownames(ab)
+
+  # metadata in the same row order as the abundances
+  md_lme <- md %>%
+    slice(match(rownames(ab_clr), library_id)) %>%
+    mutate(Subject_ID_new = subject_id) %>%
+    as.data.frame()
+  stopifnot(identical(md_lme$library_id, rownames(ab_clr)))
+
+  name_map <- tibble(organism = colnames(ab_clr), organism_original = colnames(ab))
+
+  invisible(utils::capture.output(
+    fit <- lme_onlytime(ab_clr, md_lme,
+      correlation_AR = FALSE, countData = FALSE,
+      method = "lme", nOTU = ncol(ab_clr)
+    )
+  ))
+  fit %>%
+    left_join(name_map, by = "organism") %>%
+    mutate(age_g = age, side = site, n_taxa_tested = ncol(ab_clr))
+}
+
+d3_lme_all <- map2_dfr(d3_groups$age_g, d3_groups$side, d3_run_group)
+
+dir.create(here("results", "fig3D_lme"), showWarnings = FALSE)
+write.csv(d3_lme_all, here("results", "fig3D_lme", "lme_all_contrasts.csv"), row.names = FALSE)
+
+# Every fit should be a mixed model (lme_onlytime falls back to lm on error)
+d3_lme_all %>%
+  count(age_g, side, Method, name = "n_contrasts") %>%
+  DT::datatable(rownames = FALSE, options = list(dom = "t"))
+```
+
+## Significance and categories
+
+```{r fig3d-significance}
+# Unadjusted p from t and df, FDR across the five T0-Pre contrasts of each taxon
+d3_res <- d3_lme_all %>%
+  filter(contrast %in% d3_contrasts) %>%
+  mutate(p_raw = 2 * pt(-abs(t.ratio), df)) %>%
+  group_by(age_g, side, organism) %>%
+  mutate(q_fdr = p.adjust(p_raw, method = "BH")) %>%
+  ungroup() %>%
+  mutate(
+    timepoint = str_remove(contrast, "\\(T0-Pre\\) - ") %>% str_remove_all("[()]"),
+    contrast_renamed = factor(d3_time_map[timepoint], levels = d3_time_map),
+    taxa_short = str_replace(organism_original, "^([A-Za-z])[a-z]+_", "\\1. ") %>%
+      str_replace_all("_", " "),
+    hit = p_raw < d3_p_cut,
+    star = q_fdr < d3_q_cut
+  )
+
+# Category of each taxon
+d3_categories <- d3_res %>%
+  filter(hit) %>%
+  group_by(organism_original, taxa_short, age_g, side) %>%
+  summarise(tp = list(unique(timepoint)), any_star = any(star), .groups = "drop") %>%
+  rowwise() %>%
+  mutate(
+    has_early = "T0-Post" %in% tp,
+    has_transient = any(tp %in% c("T1", "T2", "T3")),
+    has_final = "T4" %in% tp,
+    category = case_when(
+      has_early ~ "Early/\nEmergent",
+      has_transient & !has_final ~ "Transient",
+      has_final ~ "Final"
+    )
+  ) %>%
+  ungroup() %>%
+  mutate(time_points = map_chr(tp, ~ paste(sort(.x), collapse = ", "))) %>%
+  select(-tp)
+
+d3_toplot <- d3_res %>%
+  filter(hit) %>%
+  inner_join(d3_categories %>% select(organism_original, age_g, side, category),
+    by = c("organism_original", "age_g", "side")
+  ) %>%
+  mutate(category = factor(category, levels = c("Early/\nEmergent", "Transient", "Final")))
+
+# Boxes expected by chance at p < 0.05
+tibble(
+  contrasts_tested = nrow(d3_res),
+  boxes_p_below_0.05 = sum(d3_res$hit),
+  expected_by_chance = round(d3_p_cut * nrow(d3_res), 1),
+  boxes_FDR_below_0.05 = sum(d3_res$star)
+) %>%
+  DT::datatable(rownames = FALSE, options = list(dom = "t"))
+```
+
+### Summary per group
+
+```{r fig3d-summary}
+d3_summary <- d3_res %>%
+  distinct(age_g, side, organism) %>%
+  count(age_g, side, name = "n_taxa_tested") %>%
+  left_join(d3_categories %>% count(age_g, side, name = "n_taxa_p_below_0.05"), by = c("age_g", "side")) %>%
+  left_join(d3_categories %>% filter(any_star) %>% count(age_g, side, name = "n_taxa_with_FDR_star"),
+    by = c("age_g", "side")
+  ) %>%
+  mutate(across(starts_with("n_taxa_"), ~ replace_na(.x, 0)))
+
+d3_summary %>%
+  DT::datatable(rownames = FALSE, options = list(dom = "t"))
+```
+
+### Taxa and time points (p < 0.05)
+
+```{r fig3d-hits}
+d3_res %>%
+  filter(hit) %>%
+  arrange(age_g, side, organism_original, contrast_renamed) %>%
+  transmute(
+    age_g, side,
+    taxon = str_replace_all(organism_original, "_", " "),
+    time_point = as.character(contrast_renamed),
+    estimate, p_raw, FDR = q_fdr,
+    star = if_else(star, "*", "")
+  ) %>%
+  DT::datatable(rownames = FALSE, filter = "top") %>%
+  DT::formatSignif(columns = c("estimate", "p_raw", "FDR"), digits = 3)
+```
+
+### Taxa shared between sites and age groups
+
+```{r fig3d-shared}
+d3_shared <- d3_categories %>%
+  group_by(taxon = str_replace_all(organism_original, "_", " ")) %>%
+  summarise(
+    old_sites = paste(side[age_g == "Old"], collapse = " + "),
+    young_sites = paste(side[age_g == "Young"], collapse = " + "),
+    .groups = "drop"
+  ) %>%
+  filter(str_detect(old_sites, "\\+") | str_detect(young_sites, "\\+") |
+    (old_sites != "" & young_sites != ""))
+
+d3_shared %>%
+  DT::datatable(rownames = FALSE, options = list(dom = "t", pageLength = 25))
+```
+
+## Figure 3D
+
+```{r fig3d-plot, fig.width=26, fig.height=12, out.width="100%"}
+d3_limit <- max(abs(d3_toplot$estimate), na.rm = TRUE)
+
+plot_taxa_heatmap <- function(data, selected_age, selected_side, manual_limit) {
+  d <- data %>% filter(age_g == selected_age, side == selected_side)
+  if (nrow(d) == 0) {
+    return(ggplot() +
+      annotate("text", x = 0, y = 0, label = "No taxa with p < 0.05") +
+      labs(title = paste(selected_age, selected_side)) +
+      theme_void())
+  }
+  ggplot(d, aes(x = contrast_renamed, y = taxa_short, fill = estimate)) +
+    geom_tile(color = "black", linewidth = 0.5) +
+    geom_text(data = d %>% filter(star), aes(label = "*"), size = 8, vjust = 0.8) +
+    facet_grid(category ~ age_g + side, scales = "free", space = "free_y") +
+    scale_x_discrete(drop = FALSE) +
+    scale_fill_gradient2(
+      low = "#67001f", mid = "white", high = "#053061", midpoint = 0,
+      limits = c(-manual_limit, manual_limit),
+      name = "Estimate\n(T0-Pre minus\ntime point)"
+    ) +
+    theme_bw() +
+    theme(
+      axis.text.y = element_text(face = "italic", size = 12),
+      axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 11),
+      legend.position = "none",
+      strip.text = element_text(face = "bold"),
+      strip.background = element_rect(fill = "white")
+    ) +
+    ylab("") + xlab("")
+}
+
+d3_od <- plot_taxa_heatmap(d3_toplot, "Old", "Dorsal", d3_limit)
+d3_ov <- plot_taxa_heatmap(d3_toplot, "Old", "Ventral", d3_limit)
+d3_yd <- plot_taxa_heatmap(d3_toplot, "Young", "Dorsal", d3_limit)
+d3_yv <- plot_taxa_heatmap(d3_toplot, "Young", "Ventral", d3_limit)
+
+d3_old <- cowplot::plot_grid(d3_od, d3_ov)
+d3_young <- cowplot::plot_grid(d3_yd, d3_yv)
+d3_all <- cowplot::plot_grid(d3_old, d3_young, ncol = 2)
+d3_legend <- cowplot::get_legend(d3_od + theme(legend.position = "bottom"))
+
+d3_all
+
+makeedtiableppt(d3_all, "fig3d_taxa_heatmap_all.pptx", width = 20, height = 8)
+makeedtiableppt(d3_old, "fig3d_taxa_heatmap_old.pptx", width = 10, height = 8)
+makeedtiableppt(d3_young, "fig3d_taxa_heatmap_young.pptx", width = 10, height = 8)
+if (!is.null(d3_legend)) {
+  makeedtiableppt(cowplot::ggdraw(d3_legend), "fig3d_taxa_heatmap_legend.pptx", width = 4, height = 1.5)
+}
+```
+
+*Figure 3D. Taxa whose abundance differs from T0-Pre (linear mixed-effects model, subject as
+random effect, fitted per age group and body site; contrasts against T0-Pre). Coloured boxes:
+unadjusted p < 0.05. Colour: estimate (T0-Pre minus time point; blue = lower, red = higher after
+stress). \* FDR < 0.05 (Benjamini-Hochberg across the five time points of each taxon). Boxes
+without a star are nominal findings.*
+
+# Figure 3E: Bray-Curtis recovery (spaghetti plot)
+
+```{r bray-curtis-spaghetti}
+distmetric <- vegdist(t(as.matrix(tax.s.profile.bracken.fil.woblank)), method = "bray")
+
+# Dissimilarity of each sample to the same subject/side at T0-Pre
+distmat_copy_forhm <- melt(as.matrix(distmetric)) %>%
+  rename("library_id" = "Var1") %>%
+  left_join(
+    metadata_all_final %>%
+      ungroup() %>%
+      select(library_id, timepoints, subject_id, age_g, side),
+    by = "library_id"
+  ) %>%
+  rename("library_id_1" = "library_id", "library_id" = "Var2") %>%
+  left_join(
+    metadata_all_final %>%
+      ungroup() %>%
+      select(library_id, timepoints, subject_id, age_g, side),
+    by = "library_id"
+  ) %>%
+  filter(
+    (timepoints.y == "T0-Pre") &
+      (subject_id.x == subject_id.y) &
+      (side.x == side.y)
+  ) %>%
+  mutate(recovery = 1 - value) %>%
+  mutate(subject_side = paste(subject_id.x, side.x, sep = "_"))
+
+bc_recovery_data <- distmat_copy_forhm %>%
+  filter(timepoints.x != "T0-Pre") %>%
+  select(
+    Individual_ID = subject_side, # key for individual lines
+    Time_Point = timepoints.x,
+    BC_to_T0_Pre = value,
+    Age = age_g.x,
+    Side = side.x
+  ) %>%
+  # combined group, e.g. "Young Ventral"
+  mutate(Group = paste(Age, Side))
+
+# Time points in chronological order
+time_order <- c("T0-Post", "T1", "T2", "T3", "T4")
+bc_recovery_data$Time_Point <- factor(bc_recovery_data$Time_Point, levels = time_order)
+
+group_colors <- c(
+  "Old Dorsal" = "#009FB3",
+  "Old Ventral" = "#009FB3",
+  "Young Dorsal" = "#C05E4F",
+  "Young Ventral" = "#C05E4F"
+)
+
+spaghetti_plot <- ggplot(bc_recovery_data, aes(x = Time_Point, y = BC_to_T0_Pre)) +
+  # individual trajectories
+  geom_line(
+    aes(group = Individual_ID, color = Group),
+    alpha = 0.3,
+    linewidth = 0.5
+  ) +
+  # group mean trajectory
+  stat_summary(
+    aes(group = Group, color = Group),
+    fun = mean,
+    geom = "line",
+    linewidth = 1.5,
+    alpha = 0.9
+  ) +
+  # baseline reference line
+  geom_hline(yintercept = 0, linetype = "dashed", color = "gray50") +
+  scale_color_manual(values = group_colors) +
+  labs(
+    title = "",
+    y = "Bray-Curtis Dissimilarity to T0-Pre",
+    x = "",
+    color = "Group"
+  ) +
+  theme_bw() +
+  theme(plot.title = element_text(face = "bold", hjust = 0.5)) +
+  ggh4x::facet_grid2(Side ~ Age, scales = "free", independent = "all") +
+  theme(
+    strip.text = element_text(size = 12, face = "bold"),
+    axis.title = element_text(size = 12),
+    axis.text = element_text(size = 12),
+    legend.title = element_text(size = 14),
+    legend.text = element_text(size = 14),
+    legend.position = "none",
+    plot.margin = margin(0, 0, 0, 0)
+  ) +
+  scale_x_discrete(
+    labels = c(
+      "T0-Pre" = "0h", "T0-Pre" = "0h-Post",
+      "T1" = "6h", "T2" = "24h", "T3" = "48h", "T4" = "72h"
+    )
+  )
+
+spaghetti_plot
+
+makeedtiableppt(spaghetti_plot, "spaghetti_plot.pptx", width = 6, height = 6)
+```

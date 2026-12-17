@@ -1,0 +1,897 @@
+---
+title: "Machine learning model tries(to improve prediction)"
+author: "Aarthi Ravikrishnan"
+date: "2025-06-17"
+output: html_document
+editor_options: 
+  chunk_output_type: console
+---
+  
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, cache = TRUE, cache.lazy = FALSE, 
+                      collapse = TRUE, warning = FALSE, message = FALSE)
+
+rm(list=ls())
+
+## General operations
+pacman::p_load(tidyverse, tibble, magrittr, reshape2, readxl,
+               skimr, scales, ggpubr, conflicted, janitor, here, purrr, tidyr, directlabels)#, randomcolor)
+conflict_prefer("filter", "dplyr")
+conflict_prefer("select", "dplyr")
+conflict_prefer("rename", "dplyr")
+conflict_prefer("count", "dplyr")
+#conflict_prefer("margin", "ggplot2")
+conflict_prefer("extract", "magrittr")
+conflicts_prefer(dplyr::first)
+conflicted::conflicts_prefer(stats::as.dist)
+## HTML viewing & beautification
+pacman::p_load(kableExtra, pastecs, DT)
+
+## Metagenomics specific packages
+pacman::p_load(metagenomeSeq)
+conflicted::conflicts_prefer(dplyr::left_join)
+set.seed(100)
+
+figsfoldername <- 'figs'
+editablepptfname <- 'figppts'
+```
+
+## R Markdown
+
+Loading physio data
+
+Have two classes - as yes for recovered and no for non recovered
+```{r loaddata}
+recovery_d
+ata <- read.csv(here('physio_data_cleaned_withmicro.csv'))
+
+recovery_data_mod <- recovery_data %>%
+  select('subject_id',
+         'side',
+         'tewl',
+         'sc',
+         'microbiome_BC',
+         'hydration') %>%
+  mutate(microbiome_BC = case_when(grepl('Non-recovered', microbiome_BC) ~'No', TRUE ~ 'Yes')) %>%
+  mutate(
+    tewl = if_else(is.na(tewl), "Non-responders", tewl),
+    hydration = if_else(is.na(hydration), "Non-responders", hydration)
+  )
+
+raw_values <- read.csv(here('merged_df_all_for_recovery.csv')) %>% 
+  rename(yc_index=value)
+```
+## Load the taxa profiles
+```{r loadtaxa}
+load(file = here('data','taxa_lvmh_all.RData'))
+```
+
+###Filter taxa
+Use only the ones whose mean abundances are more than 0.1% 
+
+```{r makefeature}
+load( file=here('data','metadata_final.Rdata'))
+metadata_all <- read.csv('metadata.withgrp.labels.csv')
+tax.s.profile.bracken.fil.woblank <- tax.s.profile.bracken.fil.renorm %>% 
+  select(-c(metadata_all_final %>% filter(age_g=='Blank') %>% pull(library_id)))
+tax.s.profile.bracken.fil.woblank <- tax.s.profile.bracken.fil.woblank[rowSums(tax.s.profile.bracken.fil.woblank)!=0,]
+filtered_taxa <- tax.s.profile.bracken.fil.woblank %>% rowMeans()
+
+filtered_taxa_profile <- tax.s.profile.bracken.fil.woblank[filtered_taxa[filtered_taxa > 0.1] %>% names(), ] 
+
+rownames(filtered_taxa_profile)
+filtered_taxa_profile_rf <- filtered_taxa_profile %>%
+  t() %>% 
+  data.frame() %>%
+  rownames_to_column('library_id') %>% 
+  left_join(metadata_all %>% 
+              select(library_id, timepoints, subject_id, age_g, side)) %>% 
+  mutate(timepoints = gsub("-", "_", timepoints))
+
+mean_abundances_feat <- filtered_taxa_profile_rf %>%
+  melt() %>%
+  group_by(variable) %>% 
+  summarize(mean_ab = mean(value)) %>% 
+  slice_max(order_by = mean_ab, n = 10, with_ties = FALSE)
+
+#Taking top 10 organisms from time point T0-Pre and grouping by side and age_g
+#T0-Pre is taken to check if we can identify from the starting which org plays a role
+
+mean_abundances_feat_t0pre <- filtered_taxa_profile_rf %>%
+  melt() %>%
+  filter(timepoints=='T0_Pre') %>% 
+  group_by(age_g, side, variable) %>% 
+  summarize(mean_ab = mean(value)) %>% 
+  slice_max(order_by = mean_ab, n = 10, with_ties = FALSE) %>% 
+  pull(variable) %>% 
+  unique() %>% 
+  droplevels() 
+
+org_needed_to_train<- filtered_taxa_profile_rf %>% 
+  select(subject_id, side, age_g, timepoints, all_of(mean_abundances_feat_t0pre)) %>% 
+  pivot_wider(id_cols = c(subject_id, age_g, side),
+    names_from = timepoints,
+    values_from = mean_abundances_feat_t0pre,
+    names_sep = "_")
+
+
+```
+
+<!-- ##Delta change -->
+<!-- Taking the value between consecutive points -->
+<!-- ```{r delta} -->
+<!-- raw_values <- raw_values %>% -->
+<!--   mutate(timepoints = gsub("-", "_", timepoints))   -->
+<!-- conflicted::conflicts_prefer(dplyr::lag) -->
+<!-- delta_raw_values <- raw_values %>%  -->
+<!--   group_by(subject_id, side) %>%  -->
+<!--    mutate(tewl_diff = tewl_mean - lag(tewl_mean), -->
+<!--           sc_diff = sc_thickness_mean - lag(sc_thickness_mean), -->
+<!--           hydration_diff = hydration_mean - lag(hydration_mean)) -->
+<!-- ``` -->
+
+##Delta change
+Taking the value between T0-Pre and other time points
+```{r delta}
+raw_values <- raw_values %>%
+  mutate(timepoints = gsub("-", "_", timepoints))
+conflicted::conflicts_prefer(dplyr::lag)
+vars_to_diff <- c("tewl_mean", "hydration_mean", "elasticity_mean", "sc_thickness_mean",
+                  "epidermis_thickness_mean", "melanin_thickness_mean", "so2_percent_mean",
+                  "tbv_mean", "richness", "shannon", "simpson")
+
+df_diff_recovery <- raw_values %>%
+  group_by(subject_id, side) %>%
+  # Get T0-Pre values for each variable
+  mutate(across(all_of(vars_to_diff),
+                ~ . - .[timepoints == "T0_Pre"],
+                .names = "{.col}_diff")) %>%
+  ungroup() 
+# %>% 
+#   select(subject_id, age_g, side, timepoints,  ends_with("_diff"))
+#Percent recovery
+df_pct_recovery <- raw_values %>%
+  group_by(subject_id, side) %>%
+  mutate(across(all_of(vars_to_diff),
+                ~ 1 - abs(. - .[timepoints == "T0_Pre"]) / .[timepoints == "T0_Pre"],
+                .names = "{.col}_pct_recovery")) %>%
+  ungroup() 
+
+```
+#Lag values pct recovery
+```{r}
+df_lagged_pct <- df_pct_recovery %>%
+  arrange(subject_id, side) %>%
+  group_by(subject_id, side) %>%
+  mutate(across(vars_to_diff,
+                .fns = ~lag(.), .names = "lag_{.col}")) %>%
+  ungroup() %>% 
+  mutate(timepoints_lag = case_when(timepoints=='T0_Post'~'T0_Pre',
+                                    timepoints=='T1'~'T0_Post',
+                                    timepoints=='T2'~'T1',
+                                    timepoints=='T3'~'T2',
+                                    timepoints=='T4'~'T3')) %>% filter(!is.na(lag_tewl_mean))
+
+
+df_lagged_pct <- df_lagged_pct %>% 
+  left_join(df_pct_recovery %>%
+              filter(timepoints!='T0_Pre') %>%
+              select('subject_id', 'age_g', 'side', 'timepoints',
+                     ends_with('pct_recovery')), 
+                     by=c('subject_id', 'age_g', 'side', 'timepoints')) %>% 
+  select(subject_id, age_g, side, classes, timepoints_lag, starts_with('lag_'), ends_with('pct_recovery')) 
+  
+```
+#Lag values diff recovery
+```{r}
+df_lagged_diff <- df_diff_recovery %>%
+  arrange(subject_id, side) %>%
+  group_by(subject_id, side) %>%
+  mutate(across(vars_to_diff,
+                .fns = ~lag(.), .names = "lag_{.col}")) %>%
+  ungroup() %>% 
+  mutate(timepoints_lag = case_when(timepoints=='T0_Post'~'T0_Pre',
+                                    timepoints=='T1'~'T0_Post',
+                                    timepoints=='T2'~'T1',
+                                    timepoints=='T3'~'T2',
+                                    timepoints=='T4'~'T3')) 
+#%>%  filter(!is.na(lag_tewl_mean))
+
+# df_lagged_diff <- df_lagged_diff %>% 
+#   left_join(df_diff_recovery %>%
+#               filter(timepoints!='T0_Pre') %>%
+#               select('subject_id', 'age_g', 'side', 'timepoints', ends_with('diff')), 
+#                      by=c('subject_id', 'age_g', 'side', 'timepoints')) 
+# 
+# %>%  dplyr::select(subject_id, age_g, side, classes, timepoints_lag, starts_with('lag_'), ends_with('diff'))
+  
+```
+#Just plotting to get an idea
+
+```{r plot}
+df_lagged_diff %>% 
+  select(subject_id, side, timepoints_lag, tewl_mean_diff) %>% 
+  filter(!is.na(timepoints_lag)) %>% 
+  mutate(timepoints_lag = factor(timepoints_lag, 
+                                 levels = c('T0_Pre','T0_Post','T1','T2','T3'))) %>% 
+  ggplot(., aes(x=timepoints_lag, y=tewl_mean_diff, color=subject_id,shape=side )) + geom_point() +
+  geom_line(group=1) +
+  facet_wrap(subject_id~side) +
+  theme(legend.position = "none")
+```
+#Cast wide for Random forest
+##DIfferences
+```{r castwide}
+wide_lagged_diff_tewlalone <- df_lagged_diff %>% 
+  select(c(subject_id, age_g, side, timepoints,"tewl_mean_diff", "hydration_mean")) %>% 
+  pivot_wider(
+    id_cols = c(subject_id, age_g, side),
+    names_from = timepoints,
+    values_from = c(ends_with('mean'), ends_with('diff')),
+    names_sep = "_"
+  )
+
+#summary(glm(tewl_mean_diff_T2 ~ hydration_mean_T0_Pre + hydration_mean_T0_Post + hydration_mean_T1, data=wide_lagged_diff_tewlalone))
+
+wide_lagged_diff <- df_lagged_diff %>% 
+  pivot_wider(
+    id_cols = c(subject_id, age_g, side),
+    names_from = timepoints,
+    values_from = c(ends_with('mean'), ends_with('diff')),
+    names_sep = "_"
+  ) %>% 
+  select((!starts_with('lag_')))
+
+summary(glm(tewl_mean_diff_T2 ~ hydration_mean_T0_Pre + hydration_mean_T0_Post + hydration_mean_T1, data=wide_lagged_diff))
+```
+##Merging with organism data
+lag is quite confusing so i removed it and using all column headers, so in essence T0-Pre column will all be 0
+```{r}
+
+wide_df_with_org <- wide_lagged_diff %>% 
+  left_join(org_needed_to_train, by=c('subject_id', 'age_g', 'side'))
+wide_df_with_org_copy <- wide_df_with_org
+```
+
+#Modelling techniques
+##1. Model recovery time
+Recovery defined as within ±20% of baseline (T0_Pre)
+Ignoring T0_post values
+```{r orgs}
+detect_recovery_time <- function(T0_Pre, T0_Post, T1, T2, T3, T4) {
+  baseline <- T0_Pre
+  threshold <- 0.2 * baseline
+  values <- c(T1, T2, T3, T4)
+  
+  for (i in seq_along(values)) {
+    if (!is.na(values[i]) && abs(values[i] - baseline) < threshold) {
+      return(i)  # T1 = 1, T2 = 2, ...
+    }
+  }
+  return(0)}
+
+wide_df_with_org <- wide_df_with_org %>%
+  mutate(tewl_recovery_time = as.factor(pmap_dbl(list(
+    tewl_mean_T0_Pre,
+    tewl_mean_T0_Post,
+    tewl_mean_T1,
+    tewl_mean_T2,
+    tewl_mean_T3,
+    tewl_mean_T4
+  ), detect_recovery_time)),
+  hydration_recovery_time = as.factor(pmap_dbl(list(
+    hydration_mean_T0_Pre,
+    hydration_mean_T0_Post,
+    hydration_mean_T1,
+    hydration_mean_T2,
+    hydration_mean_T3,
+    hydration_mean_T4
+  ), detect_recovery_time)),
+  sc_thickness_recovery_time = as.factor(pmap_dbl(list(
+    sc_thickness_mean_T0_Pre,
+    sc_thickness_mean_T0_Post,
+    sc_thickness_mean_T1,
+    sc_thickness_mean_T2,
+    sc_thickness_mean_T3,
+    sc_thickness_mean_T4
+  ), detect_recovery_time))
+  ) 
+
+write.csv(wide_df_with_org, 'wide_df_with_org.csv')
+```
+
+#TEWL Recovery time - Using end point value
+```{r}
+wide_df_with_org <- wide_df_with_org %>% 
+  mutate(sc_recovered = ifelse(sc_thickness_recovery_time==0, 'No', 'Yes'))
+detect_recovery_time_withT4 <- function(T0_Pre,T4) {
+  baseline <- T0_Pre
+  threshold <- 0.2 * baseline
+  values <- c(T4)
+  
+  for (i in seq_along(values)) {
+    if (!is.na(values[i]) && abs(values[i] - baseline) < threshold) {
+      return(i)  # T1 = 1, T2 = 2, ...
+    }
+  }
+  return(0)}
+wide_df_with_org <- wide_df_with_org %>%
+  mutate(tewl_recovery_time_endpoint = as.factor(pmap_dbl(list(tewl_mean_T0_Pre,tewl_mean_T4),detect_recovery_time_withT4)))
+
+```
+
+#Doing GLM per group
+##TEWL
+
+```{r glm}
+features <- colnames(wide_df_with_org)[!grepl('tewl_*',colnames(wide_df_with_org))]
+features <- features[!grepl('*_recovery_time', features)]
+features <- features[!grepl('subject_id', features)]
+features <- features[grepl('T0_Pre', features)]
+formula_current <- as.formula(paste('tewl_recovery_time', "~", paste(features, collapse = " + ")))
+wide_df_with_org_tewl$tewl_recovery_time <- as.numeric(wide_df_with_org_tewl$tewl_recovery_time)
+summary(glm(formula_current, data=wide_df_with_org_tewl ))
+```
+
+#Trying just with TEWL
+```{r}
+library(randomForest)
+wide_df_with_org_tewl <- wide_df_with_org %>%
+  select(
+    tewl_recovery_time,
+    tewl_mean_T0_Pre,
+    tewl_mean_T0_Post,
+    tewl_mean_T1,
+    tewl_mean_T2,
+    tewl_mean_T3,
+    tewl_mean_T4
+  ) %>%
+  filter(!is.na(tewl_recovery_time)) %>%
+  mutate(tewl_recovery_time = as.factor(tewl_recovery_time))
+
+rf_model_tewl <- randomForest(
+  tewl_recovery_time ~ tewl_mean_T0_Pre + tewl_mean_T0_Post + tewl_mean_T1 + tewl_mean_T2 + tewl_mean_T3 + tewl_mean_T4,
+  data = wide_df_with_org_tewl
+)
+
+rf_model_tewl_t0prepost <- randomForest(tewl_recovery_time ~ tewl_mean_T0_Pre + tewl_mean_T0_Post , data = wide_df_with_org_tewl, importance = TRUE)  
+
+set.seed(123)  # for reproducibility
+train_idx <- sample(seq_len(nrow(wide_df_with_org_tewl)), size = 0.7 * nrow(wide_df_with_org_tewl))
+train_data <- wide_df_with_org_tewl[train_idx, ]
+test_data  <- wide_df_with_org_tewl[-train_idx, ]
+
+
+rf_model <- randomForest(tewl_recovery_time ~tewl_mean_T0_Pre +  tewl_mean_T1,data = train_data, importance = TRUE)
+predicted <- predict(rf_model, newdata = test_data)
+actual <- test_data$tewl_recovery_time
+#predicted <- predict(rf_model, newdata = test_data)
+
+# Confusion matrix
+table(Predicted = predicted, Actual = test_data$tewl_recovery_time)
+
+# Accuracy
+mean(predicted == test_data$tewl_recovery_time)
+
+```
+#Trying with all param but T0_Pre values
+
+```{r}
+wide_df_with_org
+
+set.seed(123)  # for reproducibility
+train_idx <- sample(seq_len(nrow(wide_df_with_org)), size = 0.7 * nrow(wide_df_with_org))
+train_data <- wide_df_with_org[train_idx, ]
+test_data  <- wide_df_with_org[-train_idx, ]
+
+all_features <- colnames(train_data) %>%
+  .[str_ends(., "T0_Pre|T0_Post")]
+formula <- as.formula(paste('hydration_recovery_time',"~", "age_g", "+", "side", "+", paste(all_features, collapse = " + ")))
+rf_model <- randomForest(formula, data=train_data,importance = TRUE)
+predicted <- predict(rf_model, newdata = test_data)
+actual <- test_data$hydration_recovery_time
+#predicted <- predict(rf_model, newdata = test_data)
+
+# Confusion matrix
+table(Predicted = predicted, Actual = test_data$hydration_recovery_time)
+
+# Accuracy
+mean(predicted == test_data$hydration_recovery_time)
+
+imp <- importance(rf_model)[, "MeanDecreaseGini"]
+top_features <- names(sort(imp, decreasing = TRUE))[1:6]  # top 15
+print(top_features)
+top_df <- wide_df_with_org[, c("hydration_recovery_time", top_features)]
+
+set.seed(123)  # for reproducibility
+train_idx <- sample(seq_len(nrow(top_df)), size = 0.7 * nrow(top_df))
+train_data <- top_df[train_idx, ]
+test_data  <- top_df[-train_idx, ]
+
+
+rf_top <- randomForest(hydration_recovery_time ~ ., data = train_data)
+predicted <- predict(rf_top, newdata = test_data)
+actual <- test_data$hydration_recovery_time
+#predicted <- predict(rf_model, newdata = test_data)
+
+# Confusion matrix
+table(Predicted = predicted, Actual = test_data$hydration_recovery_time)
+
+# Accuracy
+mean(predicted == test_data$hydration_recovery_time)
+```
+Select important T0-Pre features that can predict 
+##TEWL_RECOVERY TIME
+```{r}
+library(Boruta)
+wide_df_with_org_t0_pre <- wide_df_with_org %>% 
+  select(tewl_recovery_time, age_g, side, ends_with('T0_Pre')) %>% 
+  select(-'tewl_mean_T0_Pre')
+
+#wide_df_with_org_wotewl <- wide_df_with_org %>% 
+ # select(-starts_with('hydration_mean')) 
+set.seed(123)
+boruta_output_tewl <- Boruta(tewl_recovery_time ~ ., data = wide_df_with_org_t0_pre, doTrace = 2, maxRuns=200, pValue=0.1)
+final_boruta <- TentativeRoughFix(boruta_output_tewl)
+final_features_tewl <- getSelectedAttributes(boruta_output_tewl, withTentative = FALSE)
+print(final_features_tewl)
+plot(boruta_output_tewl, las = 2, cex.axis = 0.5)
+
+#Usng Boruta output to build RF model
+
+# Subset data with only important features + target
+selected_data <- wide_df_with_org_t0_pre[, c("tewl_recovery_time", final_features_tewl)]
+
+set.seed(123)  # for reproducibility
+train_idx <- sample(seq_len(nrow(selected_data)), size = 0.7 * nrow(selected_data))
+train_data <- selected_data[train_idx, ]
+test_data  <- selected_data[-train_idx, ]
+
+rf_top <- randomForest(tewl_recovery_time ~ ., data = train_data)
+predicted <- predict(rf_top, newdata = test_data)
+actual <- test_data$tewl_recovery_time
+#predicted <- predict(rf_model, newdata = test_data)
+
+# Confusion matrix
+table(Predicted = predicted, Actual = test_data$tewl_recovery_time)
+
+# Accuracy
+mean(predicted == test_data$tewl_recovery_time)
+```
+
+
+```{r}
+
+boruta_output <- Boruta(hydration_recovery_time ~ ., data = wide_df_with_org_wotewl, doTrace = 2)
+final_features <- getSelectedAttributes(boruta_output, withTentative = FALSE)
+print(final_features)
+plot(boruta_output, las = 2, cex.axis = 0.5)
+```
+
+#Doing RFE
+
+```{r}
+# Define predictor variables and target
+x <- wide_df_with_org_tewl[, setdiff(names(wide_df_with_org_tewl), "tewl_recovery_time")]
+y <- wide_df_with_org_tewl$tewl_recovery_time
+
+# Set control parameters for RFE
+ctrl <- rfeControl(functions = rfFuncs, method = "repeatedcv", number = 5, repeats = 3)
+
+# Run RFE (this can take some time depending on dataset size)
+set.seed(123)
+rfe_results <- rfe(x, y, sizes = c(1:20), rfeControl = ctrl)
+
+# Print results
+print(rfe_results)
+
+# List of chosen predictors
+predictors(rfe_results)
+
+# Plot performance vs number of variables
+plot(rfe_results, type = c("g", "o"))
+
+```
+#Per timepoint model with feature importance
+
+```{r}
+library(dplyr)
+library(randomForest)
+
+# Your df should have columns like:
+# - tewl_recovery_time, hydration_recovery_time, sc_thickness_recovery_time (factor or integer classes 0-5)
+# - Features like tewl_mean_T0_Pre, hydration_mean_T0_Pre, sc_thickness_mean_T0_Pre, and same for T1, T2, etc.
+
+# Function to get allowed time points per class (same as before)
+get_allowed_timepoints <- function(class_label) {
+  switch(as.character(class_label),
+         "0" = c("T0_Pre"),
+         "1" = c("T0_Pre"),
+         "2" = c("T0_Pre", "T1"),
+         "3" = c("T0_Pre", "T1", "T2"),
+         "4" = c("T0_Pre", "T1", "T2", "T3"),
+         "5" = c("T0_Pre", "T1", "T2", "T3", "T4"),
+         c("T0_Pre")
+  )
+}
+conflicted::conflicts_prefer(base::setdiff)
+
+mask_all_features_by_recovery <- function(df, recovery_cols, timepoints = c("T0_Pre", "T0_Post", "T1", "T2", "T3", "T4")) {
+  df_masked <- df
+  
+  for (recovery_col in recovery_cols) {
+    # Get the feature prefix: 'tewl' from 'tewl_recovery_time'
+    prefix <- sub("_recovery_time", "", recovery_col)
+    
+    # Get relevant feature columns
+    #feature_cols <- grep(paste0("^", prefix, "_mean_"), colnames(df), value = TRUE)
+    feature_cols <- colnames(df)[!grepl(recovery_col,colnames(df) )]
+    browser()
+    for (i in seq_len(nrow(df))) {
+      rec_class <- df[[recovery_col]][i]
+      # Determine which timepoints are allowed for this class
+      allowed_times <- switch(as.character(rec_class),
+                              "0" = "T0_Pre",
+                              "1" = "T0_Pre",
+                              "2" = c("T0_Pre", "T1"),
+                              "3" = c("T0_Pre", "T1", "T2"),
+                              "4" = c("T0_Pre", "T1", "T2", "T3"),
+                              "5" = c("T0_Pre", "T1", "T2", "T3", "T4"),
+                              "T0_Pre")  # fallback
+      
+      # Find columns to mask (not in allowed timepoints)
+      forbidden_cols <- feature_cols[!grepl(paste(allowed_times, collapse = "|"), feature_cols)]
+      df_masked[i, forbidden_cols] <- NA
+    }
+  }
+  
+  return(df_masked)
+}
+recovery_columns <- c("tewl_recovery_time", "hydration_recovery_time", "sc_thickness_recovery_time")
+wide_df_with_org_only_tewl <- wide_df_with_org %>% 
+  select(-c("hydration_recovery_time", "sc_thickness_recovery_time"))
+df_masked <- mask_all_features_by_recovery(wide_df_with_org_only_tewl, recovery_cols = c('tewl_recovery_time'))
+
+# df_masked_tewl <- mask_features_by_class(wide_df_with_org, recovery_col = "tewl_recovery_time", feature_prefix = "tewl")
+# df_clean_tewl <- df_masked_tewl %>% drop_na()
+
+threshold <- 0.8
+df_filtered <- df_masked_tewl[, colMeans(is.na(df_masked_tewl)) < threshold]
+
+rf_model <- randomForest(tewl_recovery_time ~ ., 
+                         data = df_filtered,
+                         ntree = 500,
+                         importance = TRUE)
+```
+
+
+```{r}
+wide_actual_param <- df_lagged_diff %>% 
+  pivot_wider(
+    id_cols = c(subject_id, age_g, side),
+    names_from = timepoints,
+    values_from = c(ends_with('mean')),
+    names_sep = "_"
+  )
+
+wide_df_for_ml <- left_join(wide_actual_param, wide_lagged_diff, 
+                      by=c('subject_id', 'age_g', 'side'))
+
+```
+#Using GLM
+##TEWL
+
+```{r}
+glm(wide_df_for_ml$lag_tewl_mean_T0_Post.x)
+```
+#Using random forest For random forests
+##Helper function
+```{r}
+library(caret)
+train_model <- function(df, features, response = "tewl_mean_pct_recovery") {
+  # Drop rows with missing response
+  df <- df %>% filter(!is.na(.data[[response]]))
+  
+  X <- df %>%
+  dplyr::select(all_of(features)) %>%
+  mutate(across(where(is.character), as.factor))
+  y <- df[[response]] #%>% dplyr::select(all_of(response)) %>% as.data.frame()  # Numeric response
+  #browser()
+  set.seed(123)
+  train_control <- trainControl(
+    method = "cv",
+    number = 5,
+    savePredictions = "final"
+  )
+  
+  model <- train(
+    x = X,
+    y = y,
+    method = "rf",
+    trControl = train_control,
+    metric = "RMSE",
+    importance = TRUE
+  )
+  
+  # Variable importance
+  var_imp <- varImp(model)
+  
+  # Predictions
+  preds <- model$pred %>% 
+    filter(mtry == model$bestTune$mtry) %>% 
+    mutate(error = pred - obs)
+  
+  # Evaluation metrics
+  # rmse_val <- sqrt(mean((preds$pred - preds$obs)^2))
+  # mae_val <- mean(abs(preds$pred - preds$obs))
+  # r2_val <- cor(preds$pred, preds$obs)^2
+  eval_metrics <- postResample(pred = preds$pred, obs = preds$obs)
+  rmse_val <- eval_metrics["RMSE"]
+  mae_val  <- mean(abs(preds$pred - preds$obs))
+  
+  r2_val   <- eval_metrics["Rsquared"]
+  list(
+    model = model,
+    features = features,
+    RMSE = rmse_val,
+    MAE = mae_val,
+    R2 = r2_val,
+    varIMP = var_imp,
+    preds = preds
+  )
+}
+
+
+```
+##Timepoint based
+
+###TEWL at T4
+
+```{r tewlt4}
+features_forT3 <- colnames(wide_lagged_diff)[!grepl('_T3', colnames(wide_lagged_diff))]
+features_forT3_lag <- features_forT3[grepl('lag_',features_forT3 )]
+features_forT3_lag <- features_forT3_lag[!grepl('lag_tewl_', features_forT3_lag)]
+rf_model_tewl_t3 <- train_model(wide_lagged_diff, features = features_forT3_lag, response = 'tewl_mean_diff_T3')
+
+rf_model_tewl_t3$RMSE
+rf_model_tewl_t3$MAE
+rf_model_tewl_t3$R2
+rf_model_tewl_t3$precision
+
+```
+
+###TEWL at T3
+```{r tewlt3}
+features_forT2 <- colnames(wide_lagged_diff)[!grepl('_T2', colnames(wide_lagged_diff))]
+features_forT2_lag <- features_forT2[grepl('lag_',features_forT2 )]
+features_forT2_lag <- features_forT2_lag[!grepl('lag_tewl_', features_forT2_lag)]
+rf_model_tewl_T2 <- train_model(wide_lagged_diff, features = features_forT2_lag, response = 'tewl_mean_diff_T2')
+
+rf_model_tewl_T2$RMSE
+rf_model_tewl_T2$MAE
+rf_model_tewl_T2$R2
+rf_model_tewl_T2$precision
+
+```
+##Predict TEWL with sc thickness
+```{r tewlsc}
+features_fortewl <- colnames(wide_lagged_diff)[grepl('_tewl|_sc|tewl|sc', colnames(wide_lagged_diff))]
+features_fortewl_withsc <- c('lag_tewl_mean_T3',
+                             'sc_thickness_mean_diff_T0_Pre',
+                             'sc_thickness_mean_diff_T0_Post',
+                             'sc_thickness_mean_diff_T1',
+                             'sc_thickness_mean_diff_T2',
+                             'sc_thickness_mean_diff_T3')
+
+# features_forT2_lag <- features_forT2[grepl('lag_',features_forT2 )]
+# features_forT2_lag <- features_forT2_lag[!grepl('lag_tewl_', features_forT2_lag)]
+rf_model_tewl_scthickness <- train_model(wide_lagged_diff, features = features_fortewl_withsc, response = 'lag_tewl_mean_T3')
+
+rf_model_tewl_scthickness$RMSE
+rf_model_tewl_scthickness$MAE
+rf_model_tewl_scthickness$R2
+rf_model_tewl_T2$precision
+
+```
+#Predict SC thickness with age
+```{r}
+features_forsc_ageg <- c('age_g', 'sc_thickness_mean_diff_T0_Pre')
+# ,
+#                           'sc_thickness_mean_diff_T0_Post',
+#                              'sc_thickness_mean_diff_T1',
+#                              'sc_thickness_mean_diff_T2',
+#                              'sc_thickness_mean_diff_T3')
+
+rf_model_ageg_scthickness <- train_model(wide_lagged_diff, features = features_forsc_ageg, response = 'sc_thickness_mean_diff_T0_Pre')
+
+rf_model_ageg_scthickness$RMSE
+rf_model_ageg_scthickness$MAE
+rf_model_ageg_scthickness$R2
+rf_model_tewl_T2$precision
+```
+#To test whether models perform better with known features
+##Take age group and side
+```{r}
+raw_values_t0 <- raw_values %>% filter(timepoints=='T0_Pre')
+
+train_model(raw_values_t0, features = c('age_g'), response = 'sc_thickness_mean')
+
+glm_model <- glm(sc_thickness_mean ~ age_g+ side, data = raw_values_t0)
+summary(glm_model)
+
+rf_model_ageg_scthickness <- train_model(raw_values_t0, features = c('age_g'), response = 'sc_thickness_mean')
+
+pred <- predict(glm_model)
+rmse(raw_values_t0$sc_thickness_mean, pred)
+mae(raw_values_t0$sc_thickness_mean, pred)
+plot(glm_model)
+1 - (glm_model$deviance/glm_model$null.deviance)
+
+```
+
+
+#Linear model
+#Can GLM be used with differences?
+
+```{r glm}
+glm_model <- glm(tewl_mean_diff ~ lag_tewl_mean + age_g + side + lag_hydration_mean + lag_elasticity_mean + lag_sc_thickness_mean + lag_epidermis_thickness_mean + lag_melanin_thickness_mean + lag_so2_percent_mean + lag_tbv_mean + lag_richness + lag_shannon + lag_simpson , data = df_lagged_diff)
+summary(glm_model)
+
+# + hydration_mean + elasticity_mean + sc_thickness_mean+ richness + shannon + simpson
+
+```
+#Can TEWL recovery value be predicted using TEWL mean?
+
+```{r}
+
+glm_model <- glm(tewl_mean_pct_recovery ~ tewl_mean + hydration_mean + elasticity_mean + sc_thickness_mean+ richness + shannon + simpson, data = df_pct_recovery)
+summary(glm_model)
+
+
+```
+
+#Which specific time point predicts lag better??
+
+```{r lagbetter}
+df_lagged_diff %>%
+  mutate(timepoints = gsub("-", "", timepoints)) %>% 
+  pivot_wider(
+    id_cols = c(subject_id, age_g, side),
+    names_from = timepoints,
+    values_from = c(tewl_mean, hydration_mean, elasticity_mean,
+                    sc_thickness_mean, epidermis_thickness_mean, melanin_thickness_mean,
+                    so2_percent_mean, tbv_mean,
+                    richness, shannon, simpson),
+    names_sep = "_"
+  )
+```
+
+```{r}
+library(Metrics)
+pred <- predict(glm_model)
+rmse(df_pct_recovery$tewl_mean_pct_recovery, pred)
+mae(df_pct_recovery$tewl_mean_pct_recovery, pred)
+plot(glm_model)
+
+```
+
+#RF with TEWL
+```{r}
+features <- c(colnames(df_pct_recovery)[7:17],
+              colnames(df_pct_recovery)[20],
+              colnames(df_pct_recovery)[3:5])
+rf_model_res_withtewl_pct <- train_model(df_pct_recovery, features = features[1], response = 'tewl_mean_pct_recovery')
+
+rf_model_res_withtewl_pct$F1
+rf_model_res_withtewl_pct$AUC
+rf_model_res_withtewl_pct$recall
+
+rf_model_res_withtewl_pct$precision
+
+```
+
+
+
+#Use individual values to predict recovery which is used as a continuous feature
+
+```{r continuous}
+df_specifictime <- raw_values %>%
+  group_by(subject_id, side) %>%
+  # Get T0-Pre values for each variable
+  mutate(across(all_of(vars_to_diff),
+                ~ . - .[timepoints == "T0_Pre"],
+                .names = "{.col}_diff")) %>%
+  ungroup() %>%
+  mutate(timepoints = gsub("-", "", timepoints)) %>% 
+  pivot_wider(
+    id_cols = c(subject_id, age_g, side),
+    names_from = timepoints,
+    values_from = c(tewl_mean, hydration_mean, elasticity_mean,
+                    sc_thickness_mean, epidermis_thickness_mean, melanin_thickness_mean,
+                    so2_percent_mean, tbv_mean,
+                    richness, shannon, simpson),
+    names_sep = "_"
+  ) %>% 
+    mutate(
+    tewl_diff_T4 = tewl_mean_T4 - tewl_mean_T0_Pre,
+    )
+# e.g., T0-Pre → T0Pre
+
+predictors <- c("hydration_mean_T0_Pre", "hydration_mean_T4", 
+                "sc_thickness_mean_T0_Pre", "sc_thickness_mean_T4", 
+                "shannon_T0_Pre", "shannon_T4")
+
+model_data <- df_specifictime[, c("tewl_diff_T4", predictors)]
+
+set.seed(123)
+model_rf <- train(
+  tewl_diff_T4 ~ .,
+  data = model_data,
+  method = "rf",
+  trControl = trainControl(method = "cv", number = 5),
+  metric = "RMSE"
+)
+
+print(model_rf)
+```
+
+Use the previous time point to predict recovery
+
+```{r}
+glm_model_lagged <- glm(tewl_mean_pct_recovery ~ lag_tewl_mean + lag_hydration_mean + lag_sc_thickness_mean+ lag_elasticity_mean + lag_richness + lag_shannon + lag_simpson, data = df_lagged)
+summary(glm_model_lagged)
+
+pred <- predict(glm_model_lagged)
+rmse(df_lagged$tewl_mean_pct_recovery, pred)
+mae(df_lagged$tewl_mean_pct_recovery, pred)
+plot(glm_model)
+
+library(randomForest)
+rf_model <- randomForest(tewl_mean_pct_recovery ~ tewl_mean + hydration_mean + elasticity_mean + sc_thickness_mean+ richness + shannon + simpson + age_g + side, data = df_pct_recovery, importance = TRUE)
+
+rf_model
+varImpPlot(rf_model)
+
+glm_model_lagged <- glm(tewl_mean_pct_recovery ~ lag_tewl_mean + lag_hydration_mean + lag_sc_thickness_mean+ lag_elasticity_mean + lag_richness + lag_shannon + lag_simpson, data = df_lagged)
+
+```
+
+library(randomForest)
+rf_model <- randomForest(tewl_mean_pct_recovery ~ tewl_mean + hydration_mean + elasticity_mean + sc_thickness_mean+ richness + shannon + simpson + age_g + side, data = df_pct_recovery, importance = TRUE)
+
+# Variable importance
+importance(rf_model)
+
+varImpPlot(rf_model)
+t0_value <- raw_values %>% 
+  select(subject_id, side, age_g, timepoints, ends_with("_mean"),
+         richness, shannon, simpson, classes) %>% 
+  melt() %>% 
+  group_by(subject_id, side, age_g, variable, timepoints) %>% 
+  filter(timepoints == "T0_Pre") %>%
+  select(subject_id, side, variable, T0_value = value)
+
+raw_values_adj <- raw_values %>%
+  left_join(t0_value, by = c("subject_id","age_g", "side", "variable"))
+
+%>%
+  mutate(delta = value - T0_value)
+  group_by(subject, side, variable) %>%
+  mutate(T0_value = value[timepoint == "T0-Pre"]) %>%
+  mutate(delta = value - T0_value) %>%
+  ungroup()
+  
+  raw_values %>%
+  group_by(subject_id, side) %>%
+   mutate(tewl_diff = tewl_mean - lag(tewl_mean),
+          sc_diff = sc_thickness_mean - lag(sc_thickness_mean),
+          hydration_diff = hydration_mean - lag(hydration_mean))
+```
+
+##Casting them wide for ML learning
+```{r castingthemwide}
+tewl_wide <- delta_raw_values %>% select(subject_id, side, timepoints, tewl_diff) %>%
+  pivot_wider(names_from = timepoints, values_from = tewl_mean, names_prefix = "tewl_diff")
+
+
+```

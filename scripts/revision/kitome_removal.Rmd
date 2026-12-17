@@ -1,0 +1,621 @@
+---
+title: "Supplementary Note: Negative controls and kitome removal"
+author: "Aarthi Ravikrishnan"
+date: "`r format(Sys.Date(), '%B %d %Y')`"
+output:
+  rmdformats::readthedown
+params:
+  run_ccrepe: false   # TRUE re-runs CCREPE (slow, ~1400 species x 457 libraries) and caches the result
+  corr_cutoff: 0.45   # |Spearman rho| cut-off used in the analysis
+  blank_cutoff: 0.3   # mean abundance (%) in the blanks for a species to count as a blank taxon
+editor_options:
+  chunk_output_type: console
+---
+
+Identification and removal of reagent-derived taxa (kitome) using the 12
+negative-control libraries, and the figures of the Supplementary Note
+(Figures 1-3 and the genus table). Rebuilt on 16 Dec 2026 (the first version was
+on the Windows computer).
+
+Kitome = reagent-derived contaminant taxa; blank taxa = species with a mean
+abundance of at least 0.3% in the negative controls; CCREPE = compositionality
+corrected correlation with permutation and bootstrap p-values.
+
+The rule applied:
+
+1. Blank taxa: mean relative abundance >= 0.3% in the 12 negative controls.
+2. Correlation with blank taxa: Spearman, CCREPE (100 iterations); partners with
+   |rho| > 0.45 and q < 0.1 are flagged.
+3. Skin genera are never called kitome: *Cutibacterium, Staphylococcus,
+   Corynebacterium, Malassezia, Micrococcus, Streptococcus, Roseomonas,
+   Paracoccus*.
+4. All other species of a flagged genus are also called kitome.
+5. Kitome species and *Homo sapiens* are removed and profiles are renormalised.
+
+Library DNA concentration is shown as supporting evidence and is not a term in
+the rule.
+
+# Setup
+
+```{r setup, include=TRUE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  cache = FALSE,
+  collapse = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center"
+)
+
+## General operations
+pacman::p_load(
+  tidyverse, magrittr, reshape2, scales, ggpubr,
+  conflicted, janitor, here, DT, patchwork
+)
+
+## Figure export
+pacman::p_load(cowplot, rvg, officer, rmdformats)
+
+## Seed
+set.seed(100)
+
+## Folders and helper functions
+figsfoldername <- "figs"
+editablepptfname <- "figppts"
+res_dir <- here("results", "kitome")
+
+for (d in c(figsfoldername, editablepptfname)) {
+  dir.create(here(d), recursive = TRUE, showWarnings = FALSE)
+}
+dir.create(res_dir, recursive = TRUE, showWarnings = FALSE)
+
+source(here("scripts", "fig_theme.R"))
+source(here("scripts", "fig_plot.R"))
+
+## Conflict management (set after all packages and helper scripts are loaded,
+## so that packages attached by the helpers cannot create new conflicts)
+conflicted::conflict_prefer_all("dplyr", quiet = TRUE)
+conflict_prefer("filter", "dplyr")
+conflict_prefer("select", "dplyr")
+conflict_prefer("rename", "dplyr")
+conflict_prefer("count", "dplyr")
+conflict_prefer("extract", "magrittr")
+conflict_prefer("melt", "reshape2")
+conflicts_prefer(dplyr::left_join)
+conflicts_prefer(dplyr::first)
+```
+
+# Load data
+
+```{r load-data}
+load(here("data", "taxa_lvmh_all.RData"))  # tax.s.profile.bracken, tax.s.profile.bracken.fil.renorm
+load(here("data", "metadata_final.Rdata")) # metadata_all_final
+
+# Editable PowerPoint export; a failure here (patchwork objects in rvg) does not stop the knit
+safe_ppt <- function(...) {
+  tryCatch(makeedtiableppt(...), error = function(e) message("pptx export skipped: ", conditionMessage(e)))
+}
+
+# Colours for this note
+groupcol <- c("Negative control" = "#E8873B", "Skin sample" = "#3C7FA5")
+kit_theme <- figtheme +
+  theme(
+    text = element_text(size = 11, face = "bold"),
+    plot.margin = unit(c(0.3, 0.3, 0.3, 0.3), "cm"),
+    plot.title = element_text(size = 10, hjust = 0.5, margin = margin(0, 0, 8, 0)),
+    legend.text = element_text(size = 10)
+  )
+
+meta <- metadata_all_final %>%
+  ungroup() %>%
+  mutate(
+    group = factor(
+      ifelse(age_g == "Blank", "Negative control", "Skin sample"),
+      levels = c("Negative control", "Skin sample")
+    ),
+    conc = as.numeric(conc_ng_u_l)
+  )
+
+raw <- tax.s.profile.bracken[, meta$library_id]            # species profile before removal
+fil <- tax.s.profile.bracken.fil.renorm[, meta$library_id] # after kitome and host removal
+blank_ids <- meta$library_id[meta$group == "Negative control"]
+
+# Kitome = species in the raw profile that are absent after removal (host is removed separately).
+# Species dropped only because they have zero reads in all 444 libraries (zero rows are removed
+# upstream) are not kitome.
+kitome <- setdiff(
+  rownames(tax.s.profile.bracken),
+  c(rownames(tax.s.profile.bracken.fil.renorm), "Homo_sapiens")
+)
+kitome <- kitome[rowSums(raw[kitome, ]) > 0]
+nonhuman <- setdiff(rownames(raw), "Homo_sapiens")
+genus_of <- function(x) sub("_.*", "", x)
+
+meta %>% count(group) %>% datatable()
+cat(length(kitome), "kitome species in", n_distinct(genus_of(kitome)), "genera\n")
+```
+
+```{r check-all-kitomes}
+# Optional cross-check against a previously saved kitome list
+# (copy all_kitomes.csv to data/ to enable)
+kfile <- here("data", "all_kitomes.csv")
+if (file.exists(kfile)) {
+  k <- read.csv(kfile, check.names = FALSE)
+  nm <- function(x) gsub("[.-]", "_", x) # read.csv/write.csv turned some "-" into "."
+  cat(
+    "all_kitomes.csv:", n_distinct(nm(k$organism)), "unique species;",
+    "in this analysis:", length(kitome), ";",
+    "missing from file:", length(setdiff(nm(kitome), nm(k$organism))), ";",
+    "missing from profile:", length(setdiff(nm(k$organism), nm(kitome))), "\n"
+  )
+}
+```
+
+# Kitome identification
+
+## Taxa in the negative controls
+
+```{r blank-taxa}
+blank_mean <- tibble(taxa = rownames(raw), mean_blank = rowMeans(raw[, blank_ids])) %>%
+  arrange(desc(mean_blank))
+blank_taxa <- blank_mean %>% filter(mean_blank >= params$blank_cutoff)
+
+blank_taxa %>%
+  mutate(mean_blank = round(mean_blank, 2)) %>%
+  datatable(caption = paste0(
+    nrow(blank_taxa), " blank taxa (mean abundance >= ", params$blank_cutoff, "%)"
+  ))
+
+stack_dat <- raw[, blank_ids] %>%
+  rownames_to_column("taxa") %>%
+  pivot_longer(-taxa, names_to = "library_id", values_to = "value") %>%
+  left_join(select(blank_mean, taxa, mean_blank), by = "taxa") %>%
+  mutate(taxaplot = ifelse(mean_blank >= 1, taxa, "Other")) %>%
+  group_by(library_id, taxaplot) %>%
+  summarise(value = sum(value), .groups = "drop") %>%
+  mutate(taxaplot = fct_reorder(taxaplot, value, .fun = sum, .desc = TRUE))
+
+blank_stack_plot <- ggplot(stack_dat, aes(x = library_id, y = value, fill = taxaplot)) +
+  geom_col(colour = "black", width = 0.7) +
+  labs(
+    x = NULL, y = "Relative abundance (%)", fill = NULL,
+    title = "Negative-control profiles (taxa with mean >= 1% shown)"
+  ) +
+  kit_theme +
+  theme(
+    axis.text.x = element_text(angle = 90, hjust = 1, size = 9),
+    legend.text = element_text(face = "italic", size = 8)
+  )
+
+template_to_save(blank_stack_plot, "kitome_blank_profiles.png", width = 24, height = 16)
+safe_ppt(blank_stack_plot, "kitome_blank_profiles.pptx", width = 8, height = 5.3)
+```
+
+## Library DNA concentration (supporting evidence)
+
+```{r conc-support}
+top_blank <- blank_taxa %>%
+  filter(taxa != "Homo_sapiens") %>%
+  slice_head(n = 8) %>%
+  pull(taxa)
+
+conc_support_plot <- raw[top_blank, ] %>%
+  rownames_to_column("taxa") %>%
+  pivot_longer(-taxa, names_to = "library_id", values_to = "abundance") %>%
+  left_join(select(meta, library_id, conc, group), by = "library_id") %>%
+  filter(conc <= 2) %>%
+  ggplot(aes(x = conc, y = abundance, colour = group)) +
+  geom_point(size = 0.8, alpha = 0.6) +
+  geom_smooth(aes(group = 1), method = "lm", formula = y ~ x, colour = "black", linewidth = 0.5) +
+  facet_wrap(~taxa, scales = "free_y", ncol = 4) +
+  scale_colour_manual(values = groupcol, name = NULL) +
+  labs(x = "Library DNA concentration (ng/uL; libraries <= 2)", y = "Relative abundance (%)") +
+  kit_theme +
+  theme(strip.text = element_text(face = "italic", size = 8), legend.position = "bottom")
+
+template_to_save(conc_support_plot, "kitome_blank_taxa_vs_conc.png", width = 28, height = 14)
+safe_ppt(conc_support_plot, "kitome_blank_taxa_vs_conc.pptx", width = 9.5, height = 4.7)
+```
+
+## CCREPE correlation with blank taxa
+
+CCREPE is slow on the full profile, so the result is cached in
+`results/kitome/ccrepe_blank_vs_all.csv`. Set `run_ccrepe: true` in the header
+to recompute it (Spearman, 100 iterations, q < 0.1, `set.seed(109)`).
+
+```{r ccrepe}
+ccrepe_file <- file.path(res_dir, "ccrepe_blank_vs_all.csv")
+
+if (params$run_ccrepe) {
+  pacman::p_load(ccrepe)
+  set.seed(109)
+  prof <- t(tax.s.profile.bracken) / 100 # libraries x species
+  cc <- ccrepe::ccrepe(
+    prof,
+    iterations = 100, verbose = TRUE,
+    sim.score.args = list(method = "spearman", use = "complete.obs")
+  )
+  sim <- reshape2::melt(cc$sim.score, value.name = "rho")
+  q <- reshape2::melt(cc$q.values, value.name = "q")
+  ccrepe_res <- inner_join(sim, q, by = c("Var1", "Var2")) %>%
+    transmute(blank_taxon = as.character(Var1), partner = as.character(Var2), rho, q) %>%
+    filter(blank_taxon %in% blank_taxa$taxa, blank_taxon != partner, !is.na(q))
+  write.csv(ccrepe_res, ccrepe_file, row.names = FALSE)
+}
+
+have_ccrepe <- file.exists(ccrepe_file)
+if (have_ccrepe) {
+  ccrepe_res <- read.csv(ccrepe_file)
+  ccrepe_hits <- ccrepe_res %>% filter(q < 0.1, abs(rho) > params$corr_cutoff)
+  cat(
+    nrow(ccrepe_hits), "blank-taxon / partner pairs with q < 0.1 and |rho| >",
+    params$corr_cutoff, "\n"
+  )
+} else {
+  message("No cached CCREPE result and run_ccrepe = FALSE: the CCREPE columns are left blank.")
+}
+```
+
+```{r ccrepe-plot, eval=have_ccrepe}
+ccrepe_plot <- ccrepe_hits %>%
+  filter(blank_taxon %in% (blank_taxa %>% filter(mean_blank >= 1) %>% pull(taxa))) %>%
+  ggplot(aes(x = rho, y = fct_reorder(blank_taxon, rho, .fun = length))) +
+  geom_jitter(height = 0.2, size = 0.7, alpha = 0.5, colour = "#3C7FA5") +
+  geom_vline(xintercept = c(-1, 1) * params$corr_cutoff, linetype = "dashed") +
+  labs(
+    x = "Spearman rho (q < 0.1)", y = "Blank taxon (mean >= 1%)",
+    title = "Partners correlated with blank taxa"
+  ) +
+  kit_theme +
+  theme(axis.text.y = element_text(face = "italic"))
+
+template_to_save(ccrepe_plot, "kitome_ccrepe_partners.png", width = 24, height = 18)
+safe_ppt(ccrepe_plot, "kitome_ccrepe_partners.pptx", width = 8, height = 6)
+```
+
+## Kitome list and evidence per species
+
+Every removed species is annotated with the evidence behind it. The
+authoritative list is the set of species removed from the saved profile; the
+CCREPE columns show how each species was reached by the rule.
+
+```{r evidence}
+skin_pat <- "Staphylococcus|Malassezia|Micrococcus|Roseomonas|Streptococcus|Paracoccus|Corynebacterium|Cutibacterium"
+
+flagged <- if (have_ccrepe) unique(c(ccrepe_hits$blank_taxon, ccrepe_hits$partner)) else character(0)
+flagged <- flagged[!grepl(skin_pat, flagged)]
+
+evidence <- tibble(species = sort(kitome), genus = genus_of(sort(kitome))) %>%
+  mutate(
+    blank_taxon = species %in% blank_taxa$taxa,
+    mean_blank_pct = round(blank_mean$mean_blank[match(species, blank_mean$taxa)], 2),
+    mean_skin_pct = round(rowMeans(raw[species, meta$group == "Skin sample"]), 3),
+    ccrepe_flagged = if (have_ccrepe) species %in% flagged else NA,
+    genus_flagged = if (have_ccrepe) genus %in% genus_of(flagged) else NA,
+    route = case_when(
+      blank_taxon ~ "Blank taxon",
+      ccrepe_flagged %in% TRUE ~ "Correlated with blank taxa",
+      TRUE ~ "Added via genus"
+    )
+  )
+write.csv(evidence, file.path(res_dir, "kitome_species_list_with_evidence.csv"), row.names = FALSE)
+
+# Route is exact only when CCREPE results are available
+evidence %>% count(route) %>% datatable()
+evidence %>% datatable(filter = "top")
+```
+
+### Number of kitome species
+
+```{r kitome-counts}
+n_species <- length(kitome)
+n_genera <- n_distinct(genus_of(kitome))
+cat("Kitome list:", n_species, "species in", n_genera, "genera\n")
+
+species_per_genus <- evidence %>%
+  count(genus, name = "n_species", sort = TRUE) %>%
+  mutate(
+    pct_of_kitome = round(100 * n_species / sum(n_species), 1),
+    n_blank_taxa = map_int(genus, ~ sum(evidence$genus == .x & evidence$blank_taxon))
+  ) %>%
+  select(genus, n_species, n_blank_taxa, pct_of_kitome)
+write.csv(species_per_genus, file.path(res_dir, "kitome_species_per_genus.csv"), row.names = FALSE)
+
+species_per_genus %>%
+  datatable(caption = paste0("Kitome species per genus (total ", n_species, " species, ", n_genera, " genera)"))
+```
+
+```{r rule-check, eval=have_ccrepe}
+# Cross-check: species the rule would remove if re-run now vs the saved removal
+rule_species <- {
+  g <- genus_of(flagged)
+  unique(c(
+    flagged,
+    setdiff(rownames(tax.s.profile.bracken)[genus_of(rownames(tax.s.profile.bracken)) %in% g], "Homo_sapiens")
+  ))
+}
+cat(
+  "Re-run rule:", length(rule_species), " saved removal:", length(kitome),
+  " shared:", length(intersect(rule_species, kitome)),
+  " only in re-run:", length(setdiff(rule_species, kitome)),
+  " only in saved:", length(setdiff(kitome, rule_species)), "\n"
+)
+```
+
+# Effect of kitome removal
+
+## Per-library values
+
+```{r per-library}
+meta <- meta %>%
+  mutate(
+    total_qc_reads = as.numeric(after_filtering) * 1e6, # reads after QC filtering
+    nonhuman_reads = as.numeric(microbial_reads) * 1e6, # microbial (non-human) reads
+    human_reads = as.numeric(human_reads),
+    pct_microbial = 100 * nonhuman_reads / (nonhuman_reads + human_reads),
+    nonhuman_M = nonhuman_reads / 1e6
+  )
+
+meta$kitome_share <- 100 * colSums(raw[kitome, ]) / colSums(raw[nonhuman, ])
+meta$richness_all <- colSums(raw[nonhuman, ] > 0)
+meta$richness_filt <- colSums(fil > 0)
+```
+
+## Statistical comparisons
+
+Controls vs skin samples, Wilcoxon rank-sum test.
+
+```{r stats}
+wp <- function(v) wilcox.test(meta[[v]] ~ meta$group, exact = FALSE)$p.value
+fmt_p <- function(p) ifelse(p < 0.001, "p < 0.001", sprintf("p = %.2f", p))
+
+vars <- c(
+  "total_qc_reads", "nonhuman_reads", "human_reads", "pct_microbial",
+  "richness_all", "richness_filt", "kitome_share", "conc"
+)
+stats_tab <- map_dfr(vars, ~ tibble(
+  variable = .x,
+  control_median = median(meta[[.x]][meta$group == "Negative control"], na.rm = TRUE),
+  skin_median = median(meta[[.x]][meta$group == "Skin sample"], na.rm = TRUE),
+  p_wilcoxon = wp(.x)
+))
+write.csv(stats_tab, file.path(res_dir, "summary_statistics.csv"), row.names = FALSE)
+
+# Test results
+stats_tab %>%
+  datatable() %>%
+  DT::formatSignif(columns = c("control_median", "skin_median", "p_wilcoxon"), digits = 3)
+```
+
+## Boxplot panels
+
+```{r box-panels}
+box_panel <- function(y, ylab, title = NULL, ptxt = NULL, log = FALSE, tag = NULL) {
+  p <- ggplot(meta, aes(x = group, y = .data[[y]], fill = group, colour = group)) +
+    geom_boxplot(alpha = 0.45, colour = "grey30", outlier.shape = NA, width = 0.6) +
+    geom_jitter(width = 0.18, size = 0.7, alpha = 0.55, stroke = 0) +
+    scale_x_discrete(labels = c("Control\n(n=12)", "Skin\n(n=432)")) +
+    scale_fill_manual(values = groupcol) +
+    scale_colour_manual(values = groupcol) +
+    labs(x = NULL, y = ylab, title = title, tag = tag) +
+    kit_theme +
+    theme(legend.position = "none")
+  if (log) p <- p + scale_y_log10()
+  if (!is.null(ptxt)) {
+    p <- p + annotate("text", x = 1.5, y = Inf, vjust = 1.5, size = 3, label = ptxt)
+  }
+  p
+}
+```
+
+## Figure 1: controls vs skin
+
+```{r fig1-data}
+fig1 <- box_panel("nonhuman_M", "Non-human reads (millions)", "Non-human reads", fmt_p(wp("nonhuman_reads"))) |
+  box_panel("richness_all", "Species richness", "Species richness\n(all species)", fmt_p(wp("richness_all"))) |
+  box_panel("richness_filt", "Species richness", "Species richness\n(kitome removed)", fmt_p(wp("richness_filt"))) |
+  box_panel("kitome_share", "Kitome share of profile (%)", "Kitome share of profile", fmt_p(wp("kitome_share")))
+
+template_to_save(fig1, "kitome_fig1_controls_vs_skin.png", width = 32, height = 10)
+safe_ppt(fig1, "kitome_fig1_controls_vs_skin.pptx", width = 12, height = 3.8)
+```
+
+## Figure 2: read counts and kitome share
+
+```{r fig2-data}
+f_dat <- meta %>%
+  group_by(group) %>%
+  summarise(Kitome = median(kitome_share), .groups = "drop") %>%
+  mutate(`Non-kitome` = 100 - Kitome) %>%
+  pivot_longer(c(Kitome, `Non-kitome`), names_to = "part", values_to = "pct") %>%
+  mutate(part = factor(part, levels = c("Non-kitome", "Kitome")))
+
+pF <- ggplot(f_dat, aes(x = group, y = pct, fill = part)) +
+  geom_col(width = 0.6, colour = "white") +
+  geom_text(
+    aes(label = paste0(round(pct), "%")),
+    position = position_stack(vjust = 0.5), colour = "white", fontface = "bold", size = 3.5
+  ) +
+  scale_fill_manual(values = c("Kitome" = "#C0392B", "Non-kitome" = "#B9BEC3"), name = NULL) +
+  scale_x_discrete(labels = c("Control\n(n=12)", "Skin\n(n=432)")) +
+  labs(x = NULL, y = "% of non-human profile", title = "Kitome vs non-kitome\nshare (median)", tag = "F") +
+  kit_theme
+
+fig2 <- (
+  box_panel("total_qc_reads", "Reads per library", "Total reads\n(after QC)", log = TRUE, tag = "A") |
+  box_panel("nonhuman_reads", "Reads per library", "Microbial\n(non-human) reads", log = TRUE, tag = "B") |
+  box_panel("human_reads", "Reads per library", "Human reads", log = TRUE, tag = "C")
+) / (
+  box_panel("pct_microbial", "% microbial reads", "Microbial vs\nhuman reads", tag = "D") |
+  box_panel("kitome_share", "Kitome share of\nnon-human profile (%)", "Kitome share of\nmicrobial community", tag = "E") |
+  pF
+)
+
+template_to_save(fig2, "kitome_fig2_read_counts_and_kitome.png", width = 27, height = 20)
+safe_ppt(fig2, "kitome_fig2_read_counts_and_kitome.pptx", width = 9, height = 6.7)
+```
+
+## Figure 3: library DNA concentration and kitome share
+
+```{r fig3-data}
+rho_all <- cor.test(meta$conc, meta$kitome_share, method = "spearman", exact = FALSE)
+skin <- filter(meta, group == "Skin sample")
+rho_skin <- cor.test(skin$conc, skin$kitome_share, method = "spearman", exact = FALSE)
+
+pA3 <- box_panel("conc", "Library DNA concentration\n(ng/uL, log scale)", log = TRUE, tag = "A")
+pB3 <- meta %>%
+  arrange(desc(group)) %>%
+  ggplot(aes(x = conc, y = kitome_share, colour = group, size = group, alpha = group)) +
+  geom_point(stroke = 0) +
+  scale_x_log10() +
+  scale_colour_manual(values = groupcol, name = NULL) +
+  scale_size_manual(values = c("Negative control" = 2.6, "Skin sample" = 1.5), guide = "none") +
+  scale_alpha_manual(values = c("Negative control" = 0.95, "Skin sample" = 0.5), guide = "none") +
+  annotate(
+    "text", x = Inf, y = Inf, hjust = 1.02, vjust = 1.3, size = 3,
+    label = sprintf(
+      "Spearman rho = %.2f (all libraries)\nrho = %.2f (skin samples only)",
+      rho_all$estimate, rho_skin$estimate
+    )
+  ) +
+  labs(
+    x = "Library DNA concentration (ng/uL, log scale)",
+    y = "Kitome share of\nnon-human profile (%)", tag = "B"
+  ) +
+  kit_theme +
+  theme(legend.position = "bottom")
+
+fig3 <- pA3 + pB3 + plot_layout(widths = c(1, 1.6))
+
+template_to_save(fig3, "kitome_fig3_conc_vs_kitome_share.png", width = 22, height = 10)
+safe_ppt(fig3, "kitome_fig3_conc_vs_kitome_share.pptx", width = 8, height = 3.6)
+```
+
+## Top kitome genera
+
+Mean share of the non-human profile (%), controls vs skin.
+
+```{r genera}
+gen <- genus_of(kitome)
+share_by_genus <- rowsum(as.matrix(raw[kitome, ]), group = gen) %>%
+  sweep(2, colSums(raw[nonhuman, ]), "/") * 100
+
+top_genera <- tibble(
+  genus = rownames(share_by_genus),
+  controls = rowMeans(share_by_genus[, meta$group == "Negative control"]),
+  skin = rowMeans(share_by_genus[, meta$group == "Skin sample"])
+) %>%
+  arrange(desc(controls)) %>%
+  slice_head(n = 10) %>%
+  mutate(across(where(is.numeric), ~ round(., 1)))
+write.csv(top_genera, file.path(res_dir, "kitome_top_genera.csv"), row.names = FALSE)
+
+top_genera %>% datatable()
+```
+
+## Microbial reads by timepoint
+
+Microbial (non-human) reads per library across the study timepoints, skin samples only.
+
+```{r reads-timepoint}
+tp_labels <- c("T0-Pre" = "0h", "T0-Post" = "0h-Post", "T1" = "6h", "T2" = "24h", "T3" = "48h", "T4" = "72h")
+tpcol <- c("0h" = "#8C8C8C", "0h-Post" = "#D9735F", "6h" = "#5B9BD5", "24h" = "#5B9BD5", "48h" = "#5B9BD5", "72h" = "#5B9BD5")
+
+reads_tp <- meta %>%
+  filter(group == "Skin sample", !is.na(timepoints)) %>%
+  mutate(
+    tp = factor(unname(tp_labels[as.character(timepoints)]), levels = tp_labels),
+    microbial_M = as.numeric(microbial_reads),                      # millions
+    pct_filtered = 100 * as.numeric(microbial_reads) / as.numeric(after_filtering)
+  )
+
+reads_tp %>%
+  group_by(tp) %>%
+  summarise(n = n(), median_microbial_M = median(microbial_M), median_pct = median(pct_filtered)) %>%
+  datatable() %>%
+  DT::formatRound(columns = c("median_microbial_M", "median_pct"), digits = 2)
+
+plot_reads_tp <- function(df, y, ylab, log = FALSE, title = NULL) {
+  p <- ggplot(df, aes(x = tp, y = .data[[y]], fill = tp, colour = tp)) +
+    geom_boxplot(colour = "grey20", width = 0.7, outlier.shape = NA, median.linewidth = 1.2) +
+    geom_jitter(width = 0.25, size = 1, alpha = 0.7, stroke = 0) +
+    geom_vline(xintercept = 2.5, linetype = "dotted", colour = "grey50") +
+    annotate("text", x = 4.5, y = Inf, label = "Recovery", colour = "#5B9BD5", vjust = 1.4, size = 4.5) +
+    scale_fill_manual(values = tpcol) +
+    scale_colour_manual(values = tpcol) +
+    labs(x = "Timepoint", y = ylab, title = title) +
+    kit_theme +
+    theme(legend.position = "none", panel.border = element_blank(), axis.line = element_line())
+  if (log) p <- p + scale_y_log10(breaks = c(0.1, 1, 10), labels = c("0.1", "1.0", "10.0"))
+  p
+}
+
+reads_tp_a <- plot_reads_tp(reads_tp, "microbial_M", "Microbial reads\n(millions, log scale)", log = TRUE) + labs(tag = "A")
+reads_tp_b <- plot_reads_tp(reads_tp, "pct_filtered", "Microbial reads\n(% of filtered reads)") + labs(tag = "B")
+fig_reads_tp <- reads_tp_a + reads_tp_b
+
+# By age group and site
+fig_reads_tp_age_side <- plot_reads_tp(reads_tp, "microbial_M", "Microbial reads\n(millions, log scale)", log = TRUE) +
+  facet_grid(age_g ~ side)
+
+template_to_save(fig_reads_tp, "kitome_microbial_reads_by_timepoint.png", width = 24, height = 10)
+safe_ppt(fig_reads_tp, "kitome_microbial_reads_by_timepoint.pptx", width = 8, height = 3.4)
+template_to_save(fig_reads_tp_age_side, "kitome_microbial_reads_by_timepoint_age_side.png", width = 24, height = 18)
+safe_ppt(fig_reads_tp_age_side, "kitome_microbial_reads_by_timepoint_age_side.pptx", width = 8, height = 6)
+```
+
+# Figures
+
+Panels as they appear in the Supplementary Note.
+
+## Negative-control profiles
+
+```{r blank-profiles, fig.width=9, fig.height=6}
+blank_stack_plot
+```
+
+## Library concentration and blank taxa
+
+```{r conc-support-fig, fig.width=10, fig.height=5}
+conc_support_plot
+```
+
+## CCREPE partners of blank taxa
+
+```{r ccrepe-fig, eval=have_ccrepe, fig.width=9, fig.height=7}
+ccrepe_plot
+```
+
+## Figure 1: controls vs skin
+
+```{r fig1, fig.width=11, fig.height=3.6}
+fig1
+```
+
+## Figure 2: read counts and kitome share
+
+```{r fig2, fig.width=9, fig.height=6.7}
+fig2
+```
+
+## Figure 3: library DNA concentration and kitome share
+
+```{r fig3, fig.width=8, fig.height=3.8}
+fig3
+```
+
+## Microbial reads by timepoint
+
+```{r fig-reads-tp, fig.width=8, fig.height=3.4}
+fig_reads_tp
+```
+
+```{r fig-reads-tp-age-side, fig.width=8, fig.height=6}
+fig_reads_tp_age_side
+```
+
+# Session information
+
+```{r session}
+sessionInfo()
+```

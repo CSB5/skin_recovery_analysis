@@ -1,0 +1,73 @@
+"","subject_id","side","tewl_recovery_status","tewl_recovery_time","hydration_recovery_status","hydration_recovery_time","sc_recovery_status","sc_recovery_time"
+"1","S1","Dorsal","Non-recovered",NA,"Non-recovered",NA,"Non-recovered",NA
+"2","S1","Ventral","Recovered","T4","Recovered","T4","Recovered","T3"
+"3","S10","Dorsal","Non-recovered",NA,"Recovered","T2","Non-recovered",NA
+"4","S10","Ventral","Non-recovered",NA,"Recovered","T4","Non-recovered",NA
+"5","S11","Dorsal","Recovered","T1","Recovered","T1","Recovered","T3"
+"6","S11","Ventral","Partially recovered","T2","Partially recovered","T2","Recovered","T3"
+"7","S12","Dorsal","Non-recovered",NA,"Recovered","T1","Recovered","T3"
+"8","S12","Ventral","Non-recovered",NA,"Recovered","T1","Recovered","T3"
+"9","S13","Dorsal","Non-recovered",NA,"Non-recovered",NA,"Recovered","T2"
+"10","S13","Ventral","Non-recovered",NA,"Recovered","T4","Recovered","T3"
+"11","S14","Dorsal","Non-recovered",NA,"Recovered","T1","Recovered","T3"
+"12","S14","Ventral","Non-recovered",NA,"Recovered","T1","Non-recovered",NA
+"13","S15","Dorsal","Non-recovered",NA,"Non-recovered",NA,"Recovered","T1"
+"14","S15","Ventral","Non-recovered",NA,"Non-recovered",NA,"Recovered","T1"
+"15","S16","Dorsal","Non-recovered",NA,"Non-recovered",NA,"Recovered","T3"
+"16","S16","Ventral","Non-recovered",NA,"Partially recovered","T1","Recovered","T3"
+"17","S17","Dorsal","Non-recovered",NA,"Recovered","T3","Recovered","T3"
+"18","S17","Ventral","Non-recovered",NA,"Non-responders","T0","Recovered","T3"
+"19","S18","Dorsal","Non-recovered",NA,"Recovered","T4","Recovered","T4"
+"20","S18","Ventral","Non-recovered",NA,"Recovered","T3","Recovered","T3"
+"21","S19","Dorsal","Non-recovered",NA,"Non-recovered",NA,"Recovered","T3"
+"22","S19","Ventral","Non-recovered",NA,"Recovered","T3","Recovered","T3"
+"23","S2","Dorsal","Recovered","T2","Partially recovered","T2","Non-recovered",NA
+"24","S2","Ventral","Recovered","T2","Non-responders","T0","Recovered","T4"
+"25","S20","Dorsal","Non-recovered",NA,"Recovered","T1","Recovered","T3"
+"26","S20","Ventral","Non-recovered",NA,"Non-recovered",NA,"Recovered","T4"
+"27","S21","Dorsal","Non-recovered",NA,"Non-recovered",NA,"Recovered","T2"
+"28","S21","Ventral","Non-recovered",NA,"Non-recovered",NA,"Recovered","T2"
+"29","S22","Dorsal","Non-recovered",NA,"Recovered","T3","Recovered","T2"
+"30","S22","Ventral","Non-recovered",NA,"Recovered","T3","Recovered","T3"
+"31","S24","Dorsal","Recovered","T1","Recovered","T1","Recovered","T4"
+"32","S24","Ventral","Partially recovered","T3","Non-responders","T0","Recovered","T4"
+"33","S25","Dorsal","Non-recovered",NA,"Non-recovered",NA,"Recovered","T4"
+"34","S25","Ventral","Non-recovered",NA,"Non-recovered",NA,"Recovered","T2"
+"35","S26","Dorsal","Partially recovered","T2","Recovered","T1","Recovered","T4"
+"36","S26","Ventral","Non-recovered",NA,"Recovered","T1","Recovered","T3"
+"37","S27","Dorsal","Non-recovered",NA,"Non-recovered",NA,"Recovered","T3"
+"38","S27","Ventral","Non-recovered",NA,"Recovered","T4","Recovered","T3"
+"39","S29","Dorsal","Partially recovered","T1","Non-recovered",NA,"Partially recovered","T3"
+"40","S29","Ventral","Recovered","T1","Recovered","T3","Partially recovered","T2"
+"41","S30","Dorsal","Non-recovered",NA,"Partially recovered","T3","Recovered","T1"
+"42","S30","Ventral","Non-recovered",NA,"Recovered","T3","Recovered","T2"
+"43","S31","Dorsal","Non-recovered",NA,"Non-recovered",NA,"Recovered","T3"
+"44","S31","Ventral","Non-recovered",NA,"Non-recovered",NA,"Recovered","T1"
+"45","S32","Dorsal","Non-recovered",NA,"Recovered","T3","Partially recovered","T3"
+"46","S32","Ventral","Non-recovered",NA,"Recovered","T4","Non-responders","T0"
+"47","S33","Dorsal","Non-recovered",NA,"Recovered","T1","Recovered","T3"
+"48","S33","Ventral","Non-recovered",NA,"Non-recovered",NA,"Recovered","T3"
+"49","S34","Dorsal","Non-recovered",NA,"Partially recovered","T1","Recovered","T2"
+"50","S34","Ventral","Non-recovered",NA,"Non-recovered",NA,"Recovered","T2"
+"51","S35","Dorsal","Non-recovered",NA,"Non-recovered",NA,"Recovered","T4"
+"52","S35","Ventral","Non-recovered",NA,"Non-recovered",NA,"Recovered","T4"
+"53","S36","Dorsal","Non-recovered",NA,"Recovered","T1","Recovered","T3"
+"54","S36","Ventral","Partially recovered","T3","Non-recovered",NA,"Recovered","T2"
+"55","S37","Dorsal","Non-recovered",NA,"Recovered","T4","Recovered","T2"
+"56","S37","Ventral","Non-recovered",NA,"Recovered","T3","Non-responders","T0"
+"57","S38","Dorsal","Non-recovered",NA,"Partially recovered","T1","Recovered","T4"
+"58","S38","Ventral","Recovered","T4","Non-recovered",NA,"Recovered","T4"
+"59","S39","Dorsal","Non-recovered",NA,"Non-recovered",NA,"Non-recovered",NA
+"60","S39","Ventral","Recovered","T1","Recovered","T3","Recovered","T3"
+"61","S4","Dorsal","Non-recovered",NA,"Partially recovered","T3","Non-recovered",NA
+"62","S4","Ventral","Non-recovered",NA,"Non-recovered",NA,"Recovered","T4"
+"63","S5","Dorsal","Non-recovered",NA,"Recovered","T4","Recovered","T3"
+"64","S5","Ventral","Non-recovered",NA,"Non-responders","T0","Recovered","T2"
+"65","S6","Dorsal","Non-recovered",NA,"Non-recovered",NA,"Non-recovered",NA
+"66","S6","Ventral","Non-recovered",NA,"Partially recovered","T1","Recovered","T3"
+"67","S7","Dorsal","Non-recovered",NA,"Recovered","T1","Non-recovered",NA
+"68","S7","Ventral","Recovered","T4","Recovered","T1","Non-recovered",NA
+"69","S8","Dorsal","Partially recovered","T1","Recovered","T4","Recovered","T4"
+"70","S8","Ventral","Non-recovered",NA,"Recovered","T2","Non-recovered",NA
+"71","S9","Dorsal","Non-recovered",NA,"Non-recovered",NA,"Non-recovered",NA
+"72","S9","Ventral","Non-recovered",NA,"Non-recovered",NA,"Non-recovered",NA

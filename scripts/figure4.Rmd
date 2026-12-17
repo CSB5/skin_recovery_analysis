@@ -1,0 +1,1174 @@
+---
+title: "Figure 4 and Supplementary Figures 11-15: Microbial stability groups"
+author: "Aarthi Ravikrishnan"
+date: "`r format(Sys.Date(), '%B %d %Y')`"
+output:
+  rmdformats::readthedown
+editor_options:
+  chunk_output_type: console
+---
+
+Subjects/sides are grouped by how stable their skin microbiome is after tape
+stripping, based on the theta (Yue-Clayton) similarity between consecutive time
+points. This file draws Figure 4A (theta diversity per group), 4B (richness per
+group), 4C (mean abundance of the taxa that mark each group), 4D (enriched
+metabolic pathways), 4E (recovery of skin physiology per group) and 4F (predictors
+of the 72 h machine-learning models), and Supplementary Figures 11 (microbiome
+stabilisation, also saved as the microbiome recovery used in Figure 5), 12 (group
+constituents), 13 (Shannon and Simpson per group), 14 (pathway enrichment over
+time) and 15 (recovery counts per group).
+
+Group labels used in the manuscript:
+
+| Label | Cluster (`status`) | Earlier name           |
+|-------|--------------------|------------------------|
+| U-H   | 1                  | High Stability (HS)    |
+| U-L   | 6                  | Low Stability (LS)     |
+| IS-H  | 3                  | Recovered-HS           |
+| IS-L  | 2                  | Adaptive Stability     |
+| RS-H  | 4                  | Recovered-LS           |
+| RS-L  | 5                  | Reduced Stability      |
+
+# Setup
+
+```{r setup, include=TRUE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  cache = FALSE,
+  collapse = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center"
+)
+
+## General operations
+pacman::p_load(
+  tidyverse, magrittr, reshape2, scales, ggpubr,
+  conflicted, here, DT
+)
+
+## Microbiome, ROC and figure export
+pacman::p_load(vegan, pROC, RColorBrewer, cowplot, rvg, officer, rmdformats)
+
+# fmsb (radar chart, Figure 4F) is installed but not attached: it has its own
+# roc() and print.roc(), which clash with pROC
+if (!requireNamespace("fmsb", quietly = TRUE)) install.packages("fmsb")
+
+## Seed
+set.seed(100)
+
+## Folders and helper functions
+figsfoldername <- "figs"
+editablepptfname <- "figppts"
+
+for (d in c(figsfoldername, editablepptfname)) {
+  dir.create(here(d), recursive = TRUE, showWarnings = FALSE)
+}
+
+source(here("scripts", "fig_theme.R"))
+source(here("scripts", "fig_plot.R"))
+
+## Conflict management (set after all packages and helper scripts are loaded)
+conflicted::conflict_prefer_all("dplyr", quiet = TRUE)
+conflict_prefer("extract", "magrittr")
+conflicts_prefer(stats::var)
+conflicts_prefer(base::unname)
+```
+
+# Load data
+
+```{r load-data}
+load(file = here("data", "taxa_lvmh_all.RData"))
+load(file = here("data", "metadata_final.Rdata"))
+metadata_all_final <- metadata_all_final %>% ungroup()
+
+# Alpha diversity per sample
+alpha_diversities <- readRDS(here("data", "alphadiv.RDS"))
+
+# Stability group of every sample (from the clustering below)
+required_labels <- readRDS(here("results", "metadata.withgrp.Apr15.RDS")) %>% ungroup()
+```
+
+## Group labels and colours
+
+```{r group-labels}
+group_levels <- c("U-H", "U-L", "IS-H", "IS-L", "RS-H", "RS-L")
+
+status_to_group <- c(
+  "1" = "U-H", "6" = "U-L", "3" = "IS-H",
+  "2" = "IS-L", "4" = "RS-H", "5" = "RS-L"
+)
+
+group_colours <- c(
+  "U-H" = "#E69F00", "U-L" = "#7F7F7F", "IS-H" = "#009E73",
+  "IS-L" = "#0072B2", "RS-H" = "#F0E442", "RS-L" = "#AA3377"
+)
+
+required_labels <- required_labels %>%
+  mutate(classes = factor(status_to_group[as.character(status)], levels = group_levels))
+
+time_labels <- c(
+  "T0-Pre" = "0h-Pre", "T0-Post" = "0h-Post",
+  "T1" = "6h", "T2" = "24h", "T3" = "48h", "T4" = "72h"
+)
+```
+
+# Theta diversity between consecutive time points
+
+```{r theta-functions}
+# Theta (Yue-Clayton) similarity between all pairs of samples
+getYC <- function(fn) {
+  yc.dist <- vegan::designdist(fn, method = "J/(A+B-J)", terms = "quadratic", abcd = FALSE)
+  m <- as.matrix(yc.dist)
+
+  meta <- metadata_all_final %>% select(subject_id, library_id, age_g, side, timepoints)
+
+  reshape2::melt(m)[reshape2::melt(upper.tri(m))$value, ] %>%
+    rename("library_id" = "Var1") %>%
+    left_join(meta, by = "library_id") %>%
+    rename(
+      library_id_1 = library_id, age_g_1 = age_g, side_1 = side,
+      timepoints_1 = timepoints, subject_id_1 = subject_id
+    ) %>%
+    rename("library_id" = "Var2") %>%
+    left_join(meta, by = "library_id") %>%
+    rename(
+      library_id_2 = library_id, age_g_2 = age_g, side_2 = side,
+      timepoints_2 = timepoints, subject_id_2 = subject_id
+    )
+}
+
+# Keep only consecutive time points of the same subject and side
+consecutive_pairs <- function(yc_index) {
+  pairs <- c(
+    "T0-Pre|T0-Post", "T0-Post|T1", "T1|T2", "T2|T3", "T3|T4",
+    "T0-Post|T0-Pre", "T1|T0-Post", "T2|T1", "T3|T2", "T4|T3"
+  )
+  yc_index %>%
+    filter(subject_id_1 == subject_id_2, side_1 == side_2) %>%
+    filter(paste(timepoints_1, timepoints_2, sep = "|") %in% pairs)
+}
+```
+
+```{r theta}
+fn <- tax.s.profile.bracken.fil.renorm %>%
+  select(metadata_all_final %>% filter(!is.na(side)) %>% pull(library_id)) %>%
+  t()
+
+# One value per subject/side and time point: similarity to the previous time point
+filtered_timepoints <- consecutive_pairs(getYC(fn)) %>%
+  transmute(
+    subside = paste0(subject_id_1, "_", side_1),
+    timepoints_1 = timepoints_2,
+    value
+  )
+
+# Subject/side in rows, time points in columns (input to the clustering)
+data_wide <- dcast(filtered_timepoints, subside ~ timepoints_1, value.var = "value") %>%
+  column_to_rownames("subside")
+```
+
+## Clustering into stability groups
+
+The groups were found with partitional time-series clustering of the theta
+trajectories (GAK distance, median centroid, 6 clusters, seed 123). The labels
+from that run are saved in `results/metadata.withgrp.Apr15.RDS` and used in this
+document, so the groups match the manuscript exactly. The chunk below re-runs the
+clustering; set `eval = TRUE` to run it (needs the `dtwclust` package).
+
+```{r clustering, eval=FALSE}
+pacman::p_load(dtwclust)
+
+time_series_list <- lapply(seq_len(nrow(data_wide)), function(i) as.numeric(data_wide[i, ]))
+names(time_series_list) <- rownames(data_wide)
+
+clustering <- tsclust(
+  time_series_list,
+  type = "partitional",
+  k = 6,
+  distance = "gak",
+  centroid = "median",
+  seed = 123
+)
+
+clust_labels <- data.frame(subside = names(time_series_list), status = clustering@cluster)
+```
+
+```{r theta-groups}
+subside_labels <- required_labels %>%
+  distinct(subject_id, side, age_g, classes) %>%
+  mutate(subside = paste0(subject_id, "_", side))
+
+classified_data <- filtered_timepoints %>%
+  left_join(subside_labels, by = "subside") %>%
+  filter(!is.na(classes))
+
+# Number of subject/sides per group, for the panel titles
+group_n <- classified_data %>%
+  distinct(subside, classes) %>%
+  count(classes) %>%
+  mutate(numsam = paste0(classes, "\n(n=", n, ")"))
+
+classified_data <- classified_data %>%
+  left_join(group_n %>% select(classes, numsam), by = "classes") %>%
+  mutate(numsam = factor(numsam, levels = group_n$numsam[order(group_n$classes)]))
+
+theta_summary <- classified_data %>%
+  group_by(classes, numsam, timepoints_1) %>%
+  summarise(
+    Median = median(value),
+    Lower_CI = quantile(value, 0.25),
+    Upper_CI = quantile(value, 0.75),
+    .groups = "drop"
+  )
+
+theta_summary %>%
+  select(classes, timepoints_1, Median, Lower_CI, Upper_CI) %>%
+  DT::datatable(caption = "Figure 4A: theta diversity per group (median and interquartile range)") %>%
+  DT::formatRound(columns = c("Median", "Lower_CI", "Upper_CI"), digits = 2)
+```
+
+```{r fig4a-build}
+line_plot_od <- ggplot(theta_summary, aes(x = timepoints_1, group = classes)) +
+  geom_ribbon(aes(ymin = Lower_CI, ymax = Upper_CI, fill = classes), alpha = 0.5) +
+  geom_line(aes(y = Median, color = classes), linewidth = 1) +
+  geom_point(aes(y = Median, color = classes), size = 4) +
+  labs(title = "", x = NULL, y = "Theta diversity", fill = "Confidence intervals", color = NULL) +
+  theme(
+    plot.title = element_text(hjust = 0.5, size = 13),
+    axis.text.x = element_text(angle = 90, hjust = 1),
+    legend.position = "none",
+    plot.margin = margin(1, 1, 1, 1)
+  ) +
+  facet_grid(~numsam, scales = "free_x") +
+  scale_color_manual(values = group_colours) +
+  scale_fill_manual(values = group_colours) +
+  scale_x_discrete(labels = time_labels) +
+  scale_y_continuous(breaks = pretty_breaks(n = 5))
+
+makeedtiableppt(line_plot_od, "fig4a_theta_diversity_groups.pptx", height = 3, width = 8.5)
+```
+
+# Microbiome stabilisation (Supplementary Figure 11)
+
+A subject/side's microbiome is stable at a time point when the theta similarity
+to the previous time point changes by 0.10 or less over two consecutive
+intervals, or, from 24 h onwards, when the theta similarity at the last time point
+is 0.75 or more. The first time point that meets either criterion is the time of
+microbiome stabilisation (recovery). Subject/sides that never become stable are
+not recovered. The result is saved for the Cox models in `figure5.Rmd`.
+
+```{r microbiome-stability}
+time_hours <- c("T1" = 6, "T2" = 24, "T3" = 48, "T4" = 72)
+
+stability_steps <- filtered_timepoints %>%
+  group_by(subside) %>%
+  mutate(
+    yc = round(value, 2),
+    # change from the previous time point, stable if <= 0.10
+    diff_ok = abs(yc - lag(yc)) <= 0.10,
+    # two consecutive stable intervals
+    consec2 = diff_ok & lag(diff_ok),
+    # time point index: 1 = T0-Post, 2 = T1, ..., 5 = T4
+    time_num = as.numeric(factor(timepoints_1)),
+    # endpoint criterion, from 24 h (T2) onwards
+    endpoint_ok = dplyr::last(yc) >= 0.75 & time_num >= 3,
+    stable_tp = consec2 | endpoint_ok
+  ) %>%
+  ungroup()
+
+microbiome_recovery <- stability_steps %>%
+  group_by(subside) %>%
+  summarise(
+    event = any(stable_tp, na.rm = TRUE),
+    first_stable = if (any(stable_tp, na.rm = TRUE)) {
+      as.character(timepoints_1[which(stable_tp)[1]])
+    } else {
+      NA_character_
+    },
+    .groups = "drop"
+  ) %>%
+  separate(subside, into = c("subject_id", "side"), sep = "_") %>%
+  left_join(
+    metadata_all_final %>% distinct(subject_id, side, age_g),
+    by = c("subject_id", "side")
+  ) %>%
+  mutate(
+    rec = ifelse(event, "Yes", "No"),
+    time_of_rec = unname(time_hours[first_stable])
+  )
+
+dir.create(here("results", "new_recovery_results"), recursive = TRUE, showWarnings = FALSE)
+write.csv(
+  microbiome_recovery %>% select(subject_id, age_g, side, rec, time_of_rec),
+  here("results", "new_recovery_results", "microbiome_recovery_yc.csv"),
+  row.names = FALSE
+)
+
+microbiome_recovery %>%
+  count(age_g, side, rec, time_of_rec) %>%
+  DT::datatable(caption = "Supplementary Figure 11: microbiome stabilisation per age group and site",
+                rownames = FALSE)
+```
+
+```{r supp11-build}
+stability_counts <- microbiome_recovery %>%
+  group_by(side, age_g) %>%
+  summarise(Yes = sum(event), No = sum(!event), .groups = "drop") %>%
+  pivot_longer(c(Yes, No), names_to = "variable", values_to = "value") %>%
+  mutate(variable = factor(variable, levels = c("Yes", "No")))
+
+stab_status <- ggplot(stability_counts, aes(x = side, y = value, fill = variable)) +
+  geom_col(position = "dodge") +
+  facet_grid(~age_g, scales = "free") +
+  theme_classic() +
+  theme(
+    strip.text = element_text(size = 12, face = "bold"),
+    axis.title = element_text(size = 12),
+    axis.text = element_text(size = 12),
+    axis.text.x = element_text(angle = 90),
+    legend.title = element_text(size = 14),
+    legend.text = element_text(size = 14),
+    legend.position = "bottom"
+  ) +
+  labs(x = "", y = "Number of subjects", fill = "Status of stability")
+
+dorsal_ventral_rec <- microbiome_recovery %>%
+  mutate(rec_fill = ifelse(event, as.character(age_g), "0")) %>%
+  ggplot(aes(x = side, y = subject_id, fill = rec_fill)) +
+  geom_tile() +
+  facet_wrap(~age_g, scales = "free") +
+  theme_bw() +
+  scale_fill_manual(values = c("Young" = "#C05E4F", "Old" = "#009FB3", "0" = "grey99")) +
+  theme(
+    axis.text = element_text(size = 16),
+    axis.title = element_text(size = 18),
+    legend.position = "none",
+    strip.text = element_text(size = 16, face = "bold")
+  ) +
+  ylab("") +
+  xlab("")
+
+makeedtiableppt(stab_status, "supp11a_stab_status.pptx", width = 6, height = 4)
+makeedtiableppt(dorsal_ventral_rec, "supp11b_dorsal_ventral_rec_yc.pptx", width = 5, height = 5)
+```
+
+# Group constituents (Supplementary Figure 12)
+
+```{r supp12-build}
+group_constituents <- subside_labels %>%
+  filter(!is.na(classes)) %>%
+  count(side, age_g, classes)
+
+group_constituents %>%
+  DT::datatable(caption = "Supplementary Figure 12: number of subject/sides per group")
+
+num_per_gp <- ggplot(group_constituents, aes(x = age_g, y = side)) +
+  geom_tile(colour = "black", linewidth = 0.25, aes(fill = n)) +
+  geom_text(aes(label = n), size = 5, color = "black") +
+  facet_grid(~classes) +
+  scale_fill_gradient(low = "white", high = "skyblue") +
+  ylab("") +
+  xlab("") +
+  theme(
+    axis.text = element_text(size = 14),
+    axis.text.x = element_text(angle = 90),
+    legend.position = "none",
+    plot.margin = margin(1, 1, 1, 1),
+    panel.background = element_rect(fill = "white", colour = "white")
+  )
+
+makeedtiableppt(num_per_gp, "supp12_group_constituents.pptx", width = 10, height = 2.5)
+```
+
+# Alpha diversity per group
+
+```{r alpha-groups}
+all_alpha <- alpha_diversities$all_alpha %>%
+  filter(age_g != "Blank") %>%
+  mutate(timepoints = as.character(timepoints)) %>%
+  select(subject_id, richness, shannon, simpson, side, age_g, timepoints) %>%
+  left_join(
+    required_labels %>%
+      filter(!is.na(classes)) %>%
+      mutate(timepoints = as.character(timepoints)) %>%
+      select(age_g, side, subject_id, timepoints, cluster_id = classes),
+    by = c("age_g", "side", "subject_id", "timepoints")
+  )
+
+mdf_all_alpha <- all_alpha %>%
+  pivot_longer(c(richness, shannon, simpson), names_to = "variable", values_to = "value") %>%
+  group_by(cluster_id, timepoints, variable) %>%
+  summarise(
+    Median = median(value),
+    Lower_CI = quantile(value, 0.25),
+    Upper_CI = quantile(value, 0.75),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    cluster_id = factor(cluster_id, levels = group_levels),
+    timepoints = factor(timepoints, levels = names(time_labels))
+  )
+
+mdf_all_alpha %>%
+  DT::datatable(caption = "Figure 4B and Supplementary Figure 13: alpha diversity per group (median and interquartile range)") %>%
+  DT::formatRound(columns = c("Median", "Lower_CI", "Upper_CI"), digits = 2)
+
+# Median line with interquartile ribbon, one panel per group
+plot_alpha_group <- function(metric, y_label) {
+  mdf_all_alpha %>%
+    filter(variable == metric) %>%
+    ggplot(aes(x = timepoints, group = cluster_id)) +
+    geom_ribbon(aes(ymin = Lower_CI, ymax = Upper_CI, fill = cluster_id), alpha = 0.5) +
+    geom_line(aes(y = Median, color = cluster_id), linewidth = 1) +
+    geom_point(aes(y = Median, colour = cluster_id), size = 4) +
+    labs(title = "", x = NULL, y = y_label, fill = "Confidence intervals", color = NULL) +
+    theme(
+      plot.title = element_text(hjust = 0.5, size = 13),
+      axis.text.x = element_text(angle = 90, hjust = 1),
+      legend.position = "none",
+      plot.margin = margin(1, 1, 1, 1),
+      strip.text = element_text(size = 10)
+    ) +
+    facet_grid(~cluster_id, scales = "free") +
+    scale_color_manual(values = group_colours) +
+    scale_fill_manual(values = group_colours) +
+    scale_x_discrete(labels = time_labels)
+}
+
+richness <- plot_alpha_group("richness", "Richness")
+shannon <- plot_alpha_group("shannon", "Shannon")
+simpson <- plot_alpha_group("simpson", "Simpson")
+
+plots_alpha_forsupp <- cowplot::plot_grid(shannon, simpson, nrow = 2, align = "v", labels = c("A", "B"))
+
+makeedtiableppt(richness, "fig4b_richness_groups.pptx", width = 9, height = 3)
+makeedtiableppt(plots_alpha_forsupp, "plots_alpha_forsupp.pptx", width = 10, height = 6)
+```
+
+# Taxa that mark each group
+
+Taxa with a mean abundance above 0.1% are kept. For every group, the five most
+abundant taxa at each time point are selected, and their variance within the
+group is used as the feature. A one-vs-rest ROC AUC per taxon then ranks how well
+that variance marks the group; taxa with AUC > 0.8 (> 0.79 for U-L) are plotted.
+
+```{r taxa-features}
+tax.s.profile.bracken.fil.woblank <- tax.s.profile.bracken.fil.renorm %>%
+  select(-c(metadata_all_final %>% filter(age_g == "Blank") %>% pull(library_id)))
+tax.s.profile.bracken.fil.woblank <-
+  tax.s.profile.bracken.fil.woblank[rowSums(tax.s.profile.bracken.fil.woblank) != 0, ]
+
+# Taxa with mean abundance > 0.1%
+filtered_taxa <- rowMeans(tax.s.profile.bracken.fil.woblank)
+filtered_taxa_profile <- tax.s.profile.bracken.fil.woblank[names(filtered_taxa[filtered_taxa > 0.1]), ]
+
+# Samples in rows, with time point and group
+filtered_taxa_profile_rf <- filtered_taxa_profile %>%
+  t() %>%
+  data.frame() %>%
+  rownames_to_column("library_id") %>%
+  left_join(required_labels %>% select(library_id, timepoints, status), by = "library_id") %>%
+  mutate(status = as.factor(status))
+
+taxa_cols <- setdiff(names(filtered_taxa_profile_rf), c("library_id", "timepoints", "status"))
+
+# Top 5 taxa by mean abundance at each time point, per group
+mean_abundances_feat <- filtered_taxa_profile_rf %>%
+  pivot_longer(all_of(taxa_cols), names_to = "variable", values_to = "value") %>%
+  group_by(timepoints, variable, status) %>%
+  summarise(mean_ab = mean(value), .groups = "drop") %>%
+  group_by(timepoints, status) %>%
+  slice_max(order_by = mean_ab, n = 5, with_ties = FALSE) %>%
+  ungroup()
+
+# Within-group variance of each group's top taxa
+var_per_group <- map_dfr(levels(filtered_taxa_profile_rf$status), function(s) {
+  taxa_s <- mean_abundances_feat %>% filter(status == s) %>% pull(variable) %>% unique()
+  filtered_taxa_profile_rf %>%
+    filter(status == s) %>%
+    select(status, all_of(taxa_s)) %>%
+    pivot_longer(-status, names_to = "variable", values_to = "value") %>%
+    # keep the taxa in selection order (this order breaks ties in the AUC ranking)
+    mutate(variable = factor(variable, levels = taxa_s)) %>%
+    group_by(status, variable) %>%
+    summarise(variance = var(value), .groups = "drop") %>%
+    mutate(variable = as.character(variable))
+})
+
+df_rf_abdt5 <- var_per_group %>%
+  pivot_wider(names_from = variable, values_from = variance, values_fill = 0)
+```
+
+```{r taxa-roc}
+# One-vs-rest ROC AUC of every taxon for every group
+get_per_group_importance <- function(df_rf) {
+  map_dfr(levels(df_rf$status), function(cls) {
+    y_true <- as.factor(ifelse(df_rf$status == cls, cls, paste0("Not_", cls)))
+
+    auc_list <- sapply(setdiff(names(df_rf), "status"), function(feature) {
+      roc_result <- tryCatch(
+        pROC::roc(response = y_true, predictor = df_rf[[feature]], quiet = TRUE),
+        error = function(e) NULL
+      )
+      if (inherits(roc_result, "roc")) {
+        tryCatch(as.numeric(pROC::auc(roc_result)), error = function(e) NA)
+      } else {
+        NA
+      }
+    })
+
+    data.frame(Taxon = names(auc_list), AUC = unname(auc_list), Class = cls) %>%
+      arrange(desc(AUC))
+  })
+}
+
+top_features_per_group <- get_per_group_importance(df_rf_abdt5) %>%
+  mutate(group = factor(status_to_group[Class], levels = group_levels))
+
+top_features_per_group %>%
+  filter(AUC > 0.79) %>%
+  select(group, Taxon, AUC) %>%
+  arrange(group, desc(AUC)) %>%
+  DT::datatable(caption = "Taxa marking each group (AUC > 0.79)") %>%
+  DT::formatRound(columns = "AUC", digits = 2)
+```
+
+```{r fig4c-build}
+# AUC cut-off per group: 0.8, and 0.79 for U-L (status 6)
+auc_cutoff <- c("1" = 0.8, "2" = 0.8, "3" = 0.8, "4" = 0.8, "5" = 0.8, "6" = 0.79)
+
+abbreviate_taxon_1 <- function(x) {
+  vapply(strsplit(x, "_"), function(y) {
+    if (length(y) >= 2) paste0(substr(y[1], 1, 1), ". ", paste(y[-1], collapse = " ")) else y[1]
+  }, character(1))
+}
+
+figplot <- map_dfr(names(auc_cutoff), function(s) {
+  taxa_s <- top_features_per_group %>%
+    filter(Class == s, AUC > auc_cutoff[[s]]) %>%
+    pull(Taxon)
+
+  filtered_taxa_profile_rf %>%
+    filter(status == s) %>%
+    select(timepoints, all_of(taxa_s)) %>%
+    pivot_longer(-timepoints, names_to = "Orgs", values_to = "value") %>%
+    group_by(timepoints, Orgs) %>%
+    summarise(mean_abundance = mean(value), .groups = "drop") %>%
+    mutate(group = s)
+}) %>%
+  mutate(classes = factor(status_to_group[group], levels = group_levels))
+
+# Taxa in the order they are first selected (group 1 to 6, highest AUC first),
+# which sets the colour order of the bars and legend
+org_levels <- unique(unlist(lapply(names(auc_cutoff), function(s) {
+  top_features_per_group %>% filter(Class == s, AUC > auc_cutoff[[s]]) %>% pull(Taxon)
+})))
+
+figplot <- figplot %>%
+  mutate(taxa_short = factor(abbreviate_taxon_1(Orgs), levels = abbreviate_taxon_1(org_levels)))
+
+figplot %>%
+  select(classes, timepoints, taxa_short, mean_abundance) %>%
+  DT::datatable(caption = "Figure 4C: mean abundance of each group's marker taxa") %>%
+  DT::formatRound(columns = "mean_abundance", digits = 2)
+
+mean_abundance <- ggplot(figplot, aes(x = timepoints, y = mean_abundance, fill = taxa_short)) +
+  geom_col() +
+  theme_pubr(legend = "bottom", x.text.angle = 90, margin = FALSE, border = TRUE, base_size = 12) +
+  facet_grid(~classes, scales = "free", space = "free") +
+  scale_fill_manual(values = color_palette) +
+  scale_x_discrete(labels = time_labels) +
+  theme(
+    strip.text = element_text(size = 13, face = "bold"),
+    axis.title = element_text(face = "bold"),
+    legend.text = element_text(size = 12, face = "italic")
+  ) +
+  ylab("Mean abundance") +
+  xlab("Timepoints") +
+  labs(fill = "")
+
+makeedtiableppt(mean_abundance + theme(legend.position = "none"), "mean_abundance.pptx", width = 12, height = 4)
+```
+
+# Pathway enrichment (Figure 4D, Supplementary Figure 14)
+
+HUMAnN pathway abundances are compared between the stability groups at each time
+point with LEfSe (run outside R; see below). Pathways with LDA > 3 are counted per
+MetaCyc superclass.
+
+This section needs the merged HUMAnN pathway table
+(`data/humann3_pathabundance_relab_community.csv`), the MetaCyc
+pathway map (`data/MetaCyc_pathway_map.RData`), the LEfSe results
+(`lefse/pathway_data_custom/mod_path_*.res`) and the curated superclass names
+(`lefse/all_pathway_results_frommultitp_custom.csv`). It is skipped if any of them
+is missing.
+
+```{r pathway-inputs}
+pathway_inputs <- c(
+  here("data", "humann3_pathabundance_relab_community.csv"),
+  here("data", "MetaCyc_pathway_map.RData"),
+  here("lefse", "pathway_data_custom"),
+  here("lefse", "all_pathway_results_frommultitp_custom.csv")
+)
+run_pathway <- all(file.exists(pathway_inputs))
+if (!run_pathway) message("Pathway inputs missing; Figure 4D and Supplementary Figure 14 are skipped")
+
+# Old cluster names (as in the LEfSe results) to the labels used in the paper
+old_to_group <- c(
+  "High Stability (HS)" = "U-H", "Low Stability (LS)" = "U-L",
+  "Recovered-HS" = "IS-H", "Adaptive Stability" = "IS-L",
+  "Recovered-LS" = "RS-H", "Reduced Stability" = "RS-L"
+)
+to_group <- function(x) ifelse(x %in% names(old_to_group), old_to_group[x], x)
+
+timepoint_files <- c(
+  "T0-Pre" = "t0_pre", "T0-Post" = "t0_post", "T1" = "t1",
+  "T2" = "t2", "T3" = "t3", "T4" = "t4"
+)
+```
+
+The merged pathway table was made once from the per-sample HUMAnN outputs
+(`<library_id>_merged_pathabundance.relab.tsv`, one per sample) with the chunk
+below. It keeps community-level pathways only (no per-taxon strata, unmapped or
+unintegrated), in the same row order as the original merge, which the LEfSe
+feature IDs (Pwy1, Pwy2, ...) depend on.
+
+```{r make-pathway-table, eval=FALSE}
+read_pathabundance <- function(x) {
+  d <- read.delim(x, header = FALSE, colClasses = "character", quote = "\"", comment.char = "")
+  names(d) <- c("tax", str_remove(basename(x), "[\\._\\-].*"))
+  d
+}
+
+list.files(here("data", "humann3_custom_taxa"), pattern = "_pathabundance\\.relab\\.tsv$", full.names = TRUE) %>%
+  map(read_pathabundance) %>%
+  reduce(full_join, by = "tax") %>%
+  slice(-1) %>% # header line of the HUMAnN files
+  filter(!str_detect(tax, "g__|s__")) %>%
+  filter(tax != "UNMAPPED") %>%
+  filter(!grepl("UNINTEGRATED", tax)) %>%
+  filter(!grepl("\\|", tax)) %>%
+  write.csv(here("data", "humann3_pathabundance_relab_community.csv"), row.names = FALSE)
+```
+
+```{r pathway-profiles, eval=run_pathway}
+# Community-level pathway relative abundances: pathways in rows, samples in columns
+pathway_profiles_wogs <- read.csv(
+  here("data", "humann3_pathabundance_relab_community.csv"),
+  check.names = FALSE,
+  colClasses = "character"
+) %>%
+  column_to_rownames("tax")
+
+# Remove blanks and empty samples, missing values to 0
+all_pwy_comm <- pathway_profiles_wogs %>%
+  select(any_of(metadata_all_final %>% filter(age_g != "Blank") %>% pull(library_id))) %>%
+  select(where(~ !all(is.na(.))))
+all_pwy_comm[is.na(all_pwy_comm)] <- 0
+all_pwy_comm <- all_pwy_comm %>% mutate(across(everything(), as.numeric))
+
+# Remove pathways and samples that are all zero
+all_pwy_clean <- all_pwy_comm[rowSums(all_pwy_comm) != 0, ]
+all_pwy_clean <- all_pwy_clean[, colSums(all_pwy_clean) != 0]
+
+# Pathway names without the MetaCyc ID prefix
+all_pwy_clean_wide <- all_pwy_clean %>%
+  rownames_to_column("pathway") %>%
+  mutate(pathway = str_extract(pathway, "(?<=: ).*")) %>%
+  column_to_rownames("pathway")
+
+# LEfSe feature IDs (Pwy1, Pwy2, ...) in this row order
+ptwy <- all_pwy_clean_wide %>%
+  mutate(feature = paste0("Pwy", seq_len(nrow(all_pwy_clean_wide))))
+```
+
+## LEfSe input files
+
+One table per time point, with the stability group in the first row. LEfSe was
+run on each with:
+
+```
+lefse_format_input.py mod_path_<timepoint>_new.txt mod_path_<timepoint>.in -c 2 -u 1 -o 1000000
+lefse_run.py mod_path_<timepoint>.in mod_path_<timepoint>.res
+```
+
+```{r lefse-input, eval=run_pathway}
+path_data_with_meta <- ptwy %>%
+  remove_rownames() %>%
+  column_to_rownames("feature") %>%
+  t() %>%
+  data.frame() %>%
+  rownames_to_column("library_id") %>%
+  left_join(required_labels %>% select(library_id, classes), by = "library_id")
+
+# Written to results/lefse_input/ so the original inputs in lefse/ are not overwritten
+dir.create(here("results", "lefse_input"), recursive = TRUE, showWarnings = FALSE)
+
+for (tp in names(timepoint_files)) {
+  ids <- metadata_all_final %>% filter(timepoints == tp) %>% pull(library_id)
+  path_data_with_meta %>%
+    filter(library_id %in% ids) %>%
+    column_to_rownames("library_id") %>%
+    select(classes, everything()) %>%
+    t() %>%
+    data.frame() %>%
+    rownames_to_column("library_id") %>%
+    write.table(
+      file = here("results", "lefse_input", paste0("mod_path_", timepoint_files[[tp]], "_new.txt")),
+      sep = "\t", row.names = FALSE, col.names = TRUE, quote = FALSE
+    )
+}
+```
+
+## LEfSe results
+
+```{r lefse-results, eval=run_pathway}
+load(here("data", "MetaCyc_pathway_map.RData"))
+
+read_lefse <- function(tp) {
+  read.table(
+    here("lefse", "pathway_data_custom", paste0("mod_path_", timepoint_files[[tp]], ".res")),
+    sep = "\t",
+    header = TRUE
+  ) %>%
+    mutate(LDA = round(LDA, 2)) %>%
+    left_join(ptwy %>% rownames_to_column("ID") %>% select(ID, feature), by = "feature") %>%
+    filter(!is.na(LDA)) %>%
+    mutate(p_value = as.numeric(p_value)) %>%
+    filter(LDA > 3) %>%
+    mutate(timepoint = tp)
+}
+
+# Curated superclass of each pathway (column Renamed_Class of the saved LEfSe
+# results), matched by pathway ID
+superclass_names <- read.csv(here("lefse", "all_pathway_results_frommultitp_custom.csv")) %>%
+  distinct(ID, Superclass2 = Renamed_Class)
+
+all_results_lefse <- map_dfr(names(timepoint_files), read_lefse) %>%
+  left_join(superclass_names, by = "ID") %>%
+  distinct() %>%
+  mutate(
+    classes = factor(to_group(Class_name), levels = group_levels),
+    timepoint = factor(timepoint, levels = names(timepoint_files))
+  )
+
+# Pathways that did not get a superclass
+all_results_lefse %>% filter(is.na(Superclass2)) %>% distinct(ID)
+
+superclass_labels <- c(
+  "Amino acid metabolism" = "Amino acid",
+  "Lipid metabolism" = "Lipid",
+  "Sugar metabolism" = "Sugar",
+  "Vitamin, Energy Metabolism & Cell Wall Biosynthesis" = "Vitamin"
+)
+
+all_results_lefse %>%
+  select(classes, timepoint, ID, Superclass2, LDA, p_value) %>%
+  arrange(classes, timepoint, desc(LDA)) %>%
+  DT::datatable(caption = "Enriched pathways (LEfSe, LDA > 3)") %>%
+  DT::formatSignif(columns = "p_value", digits = 3)
+```
+
+```{r fig4d-build, eval=run_pathway}
+# Number of distinct enriched pathways per group and superclass (all time points)
+unique_counts_group <- all_results_lefse %>%
+  group_by(classes, Superclass2) %>%
+  summarise(sum_n = n_distinct(ID), .groups = "drop") %>%
+  # group order as in the manuscript figure
+  mutate(classes = factor(classes, levels = c("U-H", "U-L", "RS-H", "RS-L", "IS-H", "IS-L")))
+
+unique_counts_group %>%
+  DT::datatable(caption = "Figure 4D: number of enriched pathways per group and superclass")
+
+all_tp <- all_results_lefse %>%
+  count(classes, Superclass2, timepoint) %>%
+  group_by(classes, Superclass2) %>%
+  summarise(sum_n = sum(n), .groups = "drop")
+
+pathway_hm <- ggplot(unique_counts_group, aes(x = classes, y = Superclass2, fill = sum_n)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = sum_n), size = 5) +
+  scale_fill_gradientn(
+    colours = brewer.pal(9, "YlOrRd"),
+    values = scales::rescale(c(min(all_tp$sum_n), 1, max(all_tp$sum_n))),
+    oob = scales::squish
+  ) +
+  scale_y_discrete(labels = superclass_labels) +
+  xlab("") +
+  ylab("Superclass") +
+  ggpubr::theme_pubr(legend = "bottom", x.text.angle = 90, margin = FALSE, border = TRUE, base_size = 12) +
+  theme(
+    axis.text.x = element_text(angle = 90, hjust = 1),
+    legend.position = "none",
+    axis.title = element_text(face = "bold"),
+    plot.margin = unit(c(5.5, 5.5, 0, 5.5), "pt")
+  )
+
+makeedtiableppt(pathway_hm, "fig4d_pathway_numbers.pptx", width = 4.0, height = 3)
+```
+
+```{r supp14-build, eval=run_pathway}
+pathway_tp_counts <- all_results_lefse %>% count(classes, Superclass2, timepoint)
+pathway_tp_totals <- all_results_lefse %>% count(classes, timepoint)
+
+pathway_tp_totals %>%
+  DT::datatable(caption = "Supplementary Figure 14A: enriched pathways per group and time point")
+
+line_plot_met_enrichment <- ggplot(pathway_tp_totals, aes(x = timepoint, y = n, group = classes)) +
+  geom_line(aes(color = classes), linewidth = 1) +
+  geom_point(aes(color = classes), size = 4) +
+  labs(title = "", x = NULL, y = "Enriched metabolic potential", color = NULL) +
+  ggpubr::theme_pubr(legend = "bottom", x.text.angle = 90, margin = FALSE, border = TRUE, base_size = 12) +
+  theme(
+    strip.text = element_text(size = 10, face = "bold"),
+    axis.text.x = element_text(angle = 90, hjust = 1),
+    legend.position = "none",
+    axis.title = element_text(face = "bold"),
+    strip.background = element_rect(fill = NA, color = "black"),
+    plot.margin = unit(c(5.5, 5.5, 0, 5.5), "pt")
+  ) +
+  facet_grid(~classes, scales = "free_x") +
+  scale_color_manual(values = group_colours) +
+  scale_y_continuous(breaks = scales::pretty_breaks(n = 5))
+
+pathway_more_num <- ggplot(pathway_tp_counts, aes(x = timepoint, y = Superclass2, fill = n)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = n), size = 5) +
+  scale_fill_gradientn(colours = brewer.pal(8, "YlOrRd")) +
+  scale_y_discrete(labels = superclass_labels) +
+  facet_grid(~classes, scales = "free_x") +
+  xlab("") +
+  ylab("Superclass") +
+  ggpubr::theme_pubr(legend = "bottom", x.text.angle = 90, margin = FALSE, border = TRUE, base_size = 12) +
+  theme(
+    strip.text = element_text(size = 10, face = "bold"),
+    axis.text.x = element_text(angle = 90, hjust = 1),
+    legend.position = "none",
+    axis.title = element_text(face = "bold"),
+    strip.background = element_rect(fill = NA, color = "black"),
+    plot.margin = unit(c(5.5, 5.5, 0, 5.5), "pt")
+  )
+
+supp14_plot <- cowplot::plot_grid(
+  line_plot_met_enrichment, pathway_more_num,
+  nrow = 2, align = "v", labels = c("A", "B")
+)
+
+makeedtiableppt(supp14_plot, "supp14_pathway_enrichment.pptx", width = 13, height = 5.5)
+```
+
+# Recovery of skin physiology per group (Figure 4E, Supplementary Figure 15)
+
+Recovery status per subject/side comes from the Figure 2 analysis
+(`results/new_recovery_results/all_rec_data_yes_no.csv`, written by
+`figure2.Rmd`). "Recovered" and "Non-responders" count as recovered;
+"Partially recovered" and "Non-recovered" as not recovered. The overall rate is
+the mean of the three parameter rates.
+
+```{r recovery-groups}
+rec_status <- read.csv(here("results", "new_recovery_results", "all_rec_data_yes_no.csv"))
+
+to_event <- function(x) {
+  case_when(
+    x %in% c("Recovered", "Non-responders") ~ 1,
+    x %in% c("Non-recovered", "Partially recovered") ~ 0
+  )
+}
+
+rec_long <- rec_status %>%
+  transmute(
+    subject_id, side,
+    Hydration = to_event(hydration_recovery_status),
+    SC = to_event(sc_recovery_status),
+    TEWL = to_event(tewl_recovery_status)
+  ) %>%
+  left_join(subside_labels %>% select(subject_id, side, classes), by = c("subject_id", "side")) %>%
+  filter(!is.na(classes)) %>%
+  pivot_longer(c(Hydration, SC, TEWL), names_to = "event", values_to = "recovered")
+
+percent_rec <- rec_long %>%
+  group_by(classes, event) %>%
+  summarise(
+    Recovered = sum(recovered == 1),
+    Non_recovered = sum(recovered == 0),
+    total = n(),
+    recovery_rate = Recovered / total,
+    .groups = "drop"
+  )
+
+recovery_overall <- percent_rec %>%
+  group_by(classes) %>%
+  summarise(recovery_rate = mean(recovery_rate), .groups = "drop")
+
+percent_rec %>%
+  left_join(recovery_overall %>% rename(overall_rate = recovery_rate), by = "classes") %>%
+  DT::datatable(caption = "Figure 4E and Supplementary Figure 15: recovery per group") %>%
+  DT::formatRound(columns = c("recovery_rate", "overall_rate"), digits = 2)
+```
+
+## Do recovery rates differ between groups?
+
+Fisher's exact test of recovered vs. not recovered across the six groups, for
+each parameter; p-values are FDR-adjusted across the three parameters.
+
+```{r recovery-fisher}
+fisher_rec <- rec_long %>%
+  group_by(event) %>%
+  group_modify(~ {
+    tab <- table(.x$classes, .x$recovered)
+    test <- fisher.test(tab, workspace = 2e8)
+    tibble(n = sum(tab), p = test$p.value)
+  }) %>%
+  ungroup() %>%
+  mutate(p.adj = p.adjust(p, method = "fdr"))
+
+fisher_rec %>%
+  DT::datatable(caption = "Recovery vs. stability group (Fisher's exact test)") %>%
+  DT::formatSignif(columns = c("p", "p.adj"), digits = 3)
+```
+
+```{r fig4e-build}
+rec_summary_all <- bind_rows(
+  percent_rec %>% select(classes, event, recovery_rate) %>% mutate(panel = "Parameter"),
+  recovery_overall %>% mutate(event = "Overall", panel = "Overall")
+) %>%
+  mutate(
+    # rows from bottom to top as in the manuscript figure
+    classes = factor(classes, levels = c("U-H", "U-L", "RS-H", "IS-L", "RS-L", "IS-H")),
+    event = factor(event, levels = c("Overall", "Hydration", "SC", "TEWL")),
+    panel = factor(panel, levels = c("Overall", "Parameter"))
+  )
+
+rec_as_heatmap <- ggplot(rec_summary_all, aes(x = event, y = classes, fill = round(recovery_rate, 2))) +
+  geom_tile() +
+  geom_text(aes(label = round(recovery_rate, 2))) +
+  facet_grid(~panel, scales = "free_x", space = "free") +
+  scale_fill_gradientn(colors = brewer.pal(9, "YlOrRd")) +
+  xlab("") +
+  ylab("") +
+  theme(legend.position = "none")
+
+makeedtiableppt(rec_as_heatmap, "rec_as_heatmap_new.pptx", width = 6, height = 4)
+```
+
+```{r supp15-build}
+supp15_data <- percent_rec %>%
+  select(classes, event, Recovered, Non_recovered) %>%
+  pivot_longer(c(Recovered, Non_recovered), names_to = "status", values_to = "n") %>%
+  mutate(
+    status = factor(str_replace(status, "_", " "), levels = c("Non recovered", "Recovered")),
+    classes = factor(classes, levels = group_levels)
+  )
+
+rec_percent_pergroup <- ggplot(supp15_data, aes(x = status, y = event)) +
+  geom_tile(colour = "black", linewidth = 0.25, aes(fill = n)) +
+  geom_text(aes(label = n), size = 5, color = "black") +
+  facet_grid(~classes) +
+  scale_fill_gradient(low = "white", high = "skyblue") +
+  xlab("") +
+  ylab("") +
+  theme(
+    axis.text = element_text(size = 14),
+    axis.text.x = element_text(angle = 90),
+    legend.position = "none",
+    plot.margin = margin(1, 1, 1, 1),
+    panel.background = element_rect(fill = "white", colour = "white")
+  )
+
+makeedtiableppt(rec_percent_pergroup, "rec_percent_pergroup_new.pptx", width = 12, height = 4)
+```
+
+# Predictors of the 72 h models (Figure 4F)
+
+Predictors of the selected machine-learning model for each parameter at T4
+(Combination strategy; Supplementary Figures 16 and 17, `scripts/ml/ml_models.Rmd`). Each predictor is assigned a type (SC, TEWL,
+Hydration or Microbial) and a stage (Baseline: T0-Pre/T0-Post; Early: T1/T2;
+Late: T3); the radar shows, for each model, the share of its predictors in each
+type and stage.
+
+```{r fig4f-data}
+# Model per parameter (Combination strategy, results from scripts/ml/ml_models.Rmd):
+# lowest MAE, preferring fewer features. Among the top 5 models with low
+# overfitting risk, those within 0.2 percentage points of the lowest MAE are
+# considered, and the one with the fewest features is chosen.
+mae_tolerance <- 0.2 # percentage points of MAE
+
+select_radar_model <- function(f) {
+  read.csv(here("results", "ml", f)) %>%
+    filter(overfit_risk == "N") %>%
+    arrange(MAE_test) %>%
+    head(5) %>%
+    mutate(percentMAE = 100 * MAE_test) %>%
+    filter(percentMAE <= min(percentMAE) + mae_tolerance) %>%
+    arrange(Num_Features, MAE_test) %>%
+    slice(1)
+}
+
+radar_models <- tibble(
+  Feature = c("Hydration", "SC", "TEWL"),
+  file = c("hydration_combo_1.csv", "sc_combo_1.csv", "tewl_combo_1.csv")
+) %>%
+  mutate(chosen = map(file, select_radar_model)) %>%
+  unnest(chosen)
+
+model_predictors <- radar_models %>%
+  transmute(
+    Feature, Combination_ID, Model, percentMAE, Num_Features,
+    Predictors = str_replace_all(Features_string, " \\+ ", ", ")
+  )
+
+model_predictors %>% DT::datatable(caption = "Figure 4F: predictors of the best T4 model per parameter")
+
+map_feature_stage <- function(feature) {
+  feature <- str_trim(feature)
+  stage <- case_when(
+    str_detect(feature, "_T0_Pre|_T0_Post") ~ "Baseline",
+    str_detect(feature, "_T1|_T2") ~ "Early",
+    str_detect(feature, "_T3") ~ "Late"
+  )
+  type <- case_when(
+    str_detect(feature, "sc_|SC") ~ "SC",
+    str_detect(feature, "tewl") ~ "TEWL",
+    str_detect(feature, "hydration") ~ "Hydration",
+    TRUE ~ "Microbial"
+  )
+  paste(type, stage, sep = "_")
+}
+
+radar_axes <- c(
+  "SC_Baseline", "SC_Early", "SC_Late",
+  "TEWL_Baseline", "TEWL_Early", "TEWL_Late",
+  "Microbial_Baseline", "Microbial_Early", "Microbial_Late",
+  "Hydration_Baseline", "Hydration_Early", "Hydration_Late"
+)
+
+# Share of each model's predictors on every axis
+df_radar <- model_predictors %>%
+  mutate(axis = map(Predictors, ~ map_chr(str_split(.x, ",")[[1]], map_feature_stage))) %>%
+  select(Feature, axis) %>%
+  unnest(axis) %>%
+  count(Feature, axis) %>%
+  group_by(Feature) %>%
+  mutate(prop = n / sum(n)) %>%
+  ungroup() %>%
+  select(-n) %>%
+  pivot_wider(names_from = axis, values_from = prop, values_fill = 0)
+
+for (ax in setdiff(radar_axes, names(df_radar))) df_radar[[ax]] <- 0
+
+df_radar <- df_radar %>%
+  column_to_rownames("Feature") %>%
+  select(all_of(radar_axes))
+
+# fmsb needs the maximum and minimum as the first two rows
+# Axis runs from 0 to the largest share, so the polygons fill the chart as in the
+# published figure
+radar_max <- max(df_radar)
+df_radar <- rbind(max = rep(radar_max, ncol(df_radar)), min = rep(0, ncol(df_radar)), df_radar)
+
+radar_colours <- c("Hydration" = "#00AFBB", "SC" = "#E7B800", "TEWL" = "#FC4E07")
+
+draw_radar <- function() {
+  old_par <- par(mar = c(2, 5, 1, 5))
+  on.exit(par(old_par))
+  cols <- radar_colours[rownames(df_radar)[-c(1, 2)]]
+  fmsb::radarchart(
+    df_radar,
+    pcol = cols,
+    pfcol = scales::alpha(cols, 0.25),
+    plwd = 2,
+    plty = 1,
+    cglcol = "grey",
+    cglty = 1,
+    cglwd = 0.8,
+    axislabcol = "black",
+    vlabels = str_replace(radar_axes, "_", " "),
+    vlcex = 0.9,
+    title = ""
+  )
+  legend(
+    x = "bottom", legend = names(cols), horiz = TRUE, bty = "n",
+    col = cols, lwd = 2, text.col = "black", cex = 1, inset = -0.05, xpd = TRUE
+  )
+}
+
+officer::read_pptx() %>%
+  officer::add_slide() %>%
+  officer::ph_with(rvg::dml(code = draw_radar()), officer::ph_location(width = 5, height = 5)) %>%
+  base::print(target = here(editablepptfname, "fig4f_radar_predictors.pptx"))
+```
+
+# Figures
+
+## Figure 4A: Theta diversity per stability group
+
+```{r fig4a, fig.width=12, fig.height=3.5}
+line_plot_od
+```
+
+## Figure 4B: Richness per stability group
+
+```{r fig4b, fig.width=12, fig.height=3.5}
+richness
+```
+
+## Figure 4C: Mean abundance of each group's marker taxa
+
+```{r fig4c, fig.width=12, fig.height=6}
+mean_abundance
+```
+
+## Figure 4D: Enriched pathways per stability group
+
+```{r fig4d, fig.width=5, fig.height=3.5, eval=run_pathway}
+pathway_hm
+```
+
+## Figure 4E: Recovery of skin physiology per stability group
+
+```{r fig4e, fig.width=6, fig.height=4}
+rec_as_heatmap
+```
+
+## Figure 4F: Predictors of the 72 h models
+
+```{r fig4f, fig.width=8, fig.height=7}
+draw_radar()
+```
+
+## Supplementary Figure 11A: Microbiome stabilisation per age group and site
+
+```{r supp11a, fig.width=6, fig.height=4}
+stab_status
+```
+
+## Supplementary Figure 11B: Microbiome stabilisation per subject
+
+```{r supp11b, fig.width=5, fig.height=6}
+dorsal_ventral_rec
+```
+
+## Supplementary Figure 12: Group constituents
+
+```{r supp12, fig.width=10, fig.height=3}
+num_per_gp
+```
+
+## Supplementary Figure 13: Shannon and Simpson per stability group
+
+```{r supp13, fig.width=12, fig.height=7}
+plots_alpha_forsupp
+```
+
+## Supplementary Figure 14: Pathway enrichment over time
+
+```{r supp14, fig.width=13, fig.height=7, eval=run_pathway}
+supp14_plot
+```
+
+## Supplementary Figure 15: Recovery per stability group
+
+```{r supp15, fig.width=12, fig.height=4}
+rec_percent_pergroup
+```

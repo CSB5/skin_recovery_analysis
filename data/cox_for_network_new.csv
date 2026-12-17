@@ -1,0 +1,26 @@
+Covariate,param,Hazard_Ratio,Category_of_covariate,Covariate_shorten
+Adaptive Stability,TEWL recovery,0.081194819,Microbial,Adaptive Stability
+Adaptive Stability,Hydration recovery,0.21032057,Microbial,Adaptive Stability
+Adaptive Stability,Microbiome recovery,0.366384285,Microbial,Adaptive Stability
+age_gOld,Hydration recovery,3.399983437,Age group,Old
+Cutibacterium_modestum_meas,Hydration recovery,0.895810205,Microbial,C. modestum
+Dermacoccus_sp._PAMC28757_meas,Hydration recovery,0.84829603,Microbial,D. sp. PAMC28757
+hydration_meas,TEWL recovery,0.945455526,Hydration,Hydration
+Low Stability (LS),TEWL recovery,0.037331308,Microbial,Low Stability (LS)
+Malassezia_arunalokei_meas,Hydration recovery,0.879965378,Microbial,M. arunalokei
+Malassezia_restricta_meas,TEWL recovery,0.685222869,Microbial,M. restricta
+Micrococcus_luteus_meas,TEWL recovery,1.086162688,Microbial,M. luteus
+Recovered-HS,SC recovery,0.36372189,Microbial,Recovered-HS
+Recovered-LS,Microbiome recovery,0.081546972,Microbial,Recovered-LS
+Reduced Stability,SC recovery,0.352508646,Microbial,Reduced Stability
+Reduced Stability,Microbiome recovery,0.086928829,Microbial,Reduced Stability
+richness_meas,TEWL recovery,0.957996805,Microbial,Richness
+richness_meas,Microbiome recovery,0.978844597,Microbial,Richness
+shannon_meas,SC recovery,0.496301174,Microbial,Shannon
+shannon_meas,Microbiome recovery,2.244240676,Microbial,Shannon
+sideVentral,TEWL recovery,5.58283466,Side,Ventral
+sideVentral,Hydration recovery,1.61764995,Side,Ventral
+sideVentral,Microbiome recovery,0.588356966,Side,Ventral
+Staphylococcus_hominis_meas,Hydration recovery,0.938072627,Microbial,S. hominis
+tewl_meas,TEWL recovery,0.709697704,TEWL,TEWL
+tewl_meas,Hydration recovery,1.250682174,TEWL,TEWL
